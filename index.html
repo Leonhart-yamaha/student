@@ -154,19 +154,40 @@ function isPre(g){ return g==='Pre grade' || g==='Pre grade 13'; }
 /* ================= ตัวเชื่อมข้อมูล Google Apps Script Web App ================= */
 var API_URL = 'https://script.google.com/macros/s/AKfycbwSSiEyX9idjlncnJ9x5AD8aEMP5hBCoThTaVRrMEuBXLgHXUQJiz7U3-uJn0kgx7a8/exec';
 
+function parseApiResponse(text){
+  var json;
+  try {
+    json = JSON.parse(text);
+  } catch (err) {
+    throw new Error('ผลลัพธ์จาก Apps Script ไม่ใช่ JSON (ตรวจสิทธิ์ Web App เป็น Anyone และ Deploy เวอร์ชันใหม่แล้วหรือยัง)');
+  }
+  if (!json || !json.ok) {
+    throw new Error((json && json.error) || 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ');
+  }
+  return json.data;
+}
+
 function api(fn){
   var args = Array.prototype.slice.call(arguments, 1);
   return fetch(API_URL, {
     method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ fn: fn, args: args })
   })
   .then(function(res){
     if(!res.ok) throw new Error('HTTP ' + res.status);
-    return res.json();
+    return res.text();
   })
-  .then(function(json){
-    if(!json || !json.ok) throw new Error((json && json.error) || 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ');
-    return json.data;
+  .then(parseApiResponse)
+  .catch(function(err){
+    if(fn === 'getStudents' || fn === 'getLessons' || fn === 'getLesson' || fn === 'getLatestLesson'){
+      var q = API_URL + '?fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args));
+      return fetch(q).then(function(r){
+        if(!r.ok) throw err;
+        return r.text();
+      }).then(parseApiResponse).catch(function(){ throw err; });
+    }
+    throw err;
   });
 }
 
