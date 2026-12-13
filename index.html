@@ -22,6 +22,7 @@ svg{width:24px;height:24px;display:block}
 header{position:sticky;top:0;z-index:20;background:var(--p);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:64px}
 header h1{flex:1;margin:0;font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header h1 small{font-weight:400;opacity:.85;font-size:16px;margin-left:8px}
+header h1 .ver{font-weight:400;font-size:12px;color:rgba(255,255,255,.45);margin-left:7px;letter-spacing:.2px}
 .hbtn{width:48px;height:48px;border:0;border-radius:12px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
 .hbtn:active{background:rgba(255,255,255,.18)}
 
@@ -128,6 +129,9 @@ textarea{resize:none;overflow:hidden;line-height:1.4}
 <div id="layer"></div>
 
 <script>
+/* ================= เวอร์ชั่นแอป ================= */
+var APP_VERSION = 'v. 1.001';
+
 /* ================= ไอคอน ================= */
 var IC = {
   save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>',
@@ -147,53 +151,24 @@ var GRADES = ['Pre grade','Pre grade 13','13','12','11','10','9','8','7','6','5'
 var TOPICS = [['scale','Scale'],['exercise','Exercise'],['repertoire','Repertoire']];
 function isPre(g){ return g==='Pre grade' || g==='Pre grade 13'; }
 
-/* ================= ตัวเชื่อมข้อมูล ================= */
-var HAS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
+/* ================= ตัวเชื่อมข้อมูล Google Apps Script Web App ================= */
+var API_URL = 'https://script.google.com/macros/s/AKfycbwSSiEyX9idjlncnJ9x5AD8aEMP5hBCoThTaVRrMEuBXLgHXUQJiz7U3-uJn0kgx7a8/exec';
+
 function api(fn){
-  var args = Array.prototype.slice.call(arguments,1);
-  return new Promise(function(resolve,reject){
-    if(HAS_GAS){
-      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function(e){ reject(new Error((e && e.message) || String(e))); });
-      r[fn].apply(r,args);
-    } else {
-      setTimeout(function(){ try{ resolve(MOCK[fn].apply(null,args)); }catch(e){ reject(e); } }, 250);
-    }
+  var args = Array.prototype.slice.call(arguments, 1);
+  return fetch(API_URL, {
+    method: 'POST',
+    body: JSON.stringify({ fn: fn, args: args })
+  })
+  .then(function(res){
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    return res.json();
+  })
+  .then(function(json){
+    if(!json || !json.ok) throw new Error((json && json.error) || 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ');
+    return json.data;
   });
 }
-var MOCK = (function(){
-  var st=[{id:'ST0001',name:'น้องมิว',day:'เสาร์',time:'10:00'},{id:'ST0002',name:'น้องบอส',day:'อาทิตย์',time:'13:30'},{id:'ST0003',name:'น้องมิว',day:'พุธ',time:'17:00'}];
-  var old=[{id:'ST0004',name:'น้องฟ้า',day:'ศุกร์',time:'16:00'}];
-  var les=[{id:'L0001',studentId:'ST0001',date:'2026-11-29',grade:'Pre grade'},{id:'L0002',studentId:'ST0001',date:'2026-12-06',grade:'Pre grade'},{id:'L0003',studentId:'ST0002',date:'2026-12-06',grade:'8'}];
-  var items=[
-   {l:'L0002',part:'',topic:'Solfege Singing',sub:'ร้อง Do-Re-Mi-Fa-Sol',comment:'',hw:true},
-   {l:'L0002',part:'Key C',topic:'Scale',sub:'C major 2 octaves',comment:'เร็วขึ้นเล็กน้อย',hw:true},
-   {l:'L0002',part:'Key C',topic:'Repertoire',sub:'Ode to Joy',comment:'ซ้อมช้า ๆ',hw:false},
-   {l:'L0002',part:'Key G',topic:'Exercise',sub:'Exercise 2',comment:'',hw:true},
-   {l:'L0001',part:'Key C',topic:'Scale',sub:'C major 1 octave',comment:'มือขวาให้สม่ำเสมอ',hw:true},
-   {l:'L0003',part:'Key C',topic:'Repertoire',sub:'Etude No.3',comment:'เน้นจังหวะ',hw:true}];
-  function clone(x){return JSON.parse(JSON.stringify(x));}
-  function sorted(a){return a.slice().sort(function(x,y){return x.date<y.date?1:(x.date>y.date?-1:(x.id<y.id?1:-1));});}
-  return {
-    getStudents:function(){return clone({active:st,archived:old});},
-    saveStudent:function(s){ if(!String(s.name||'').trim()) throw new Error('กรุณาใส่ชื่อนักเรียน');
-      if(s.id){ [st,old].forEach(function(a){a.forEach(function(x){if(x.id===s.id){x.name=s.name;x.day=s.day;x.time=s.time;}});}); return s.id; }
-      var id='ST'+('000'+(st.length+old.length+1)).slice(-4); st.push({id:id,name:s.name,day:s.day,time:s.time}); return id; },
-    moveStudent:function(id,toArch){ var from=toArch?st:old, to=toArch?old:st; var i=from.findIndex(function(x){return x.id===id;}); to.push(from.splice(i,1)[0]); return true; },
-    deleteStudent:function(id){
-      st = st.filter(function(x){return x.id!==id;});
-      old = old.filter(function(x){return x.id!==id;});
-      var delLids = les.filter(function(x){return x.studentId===id;}).map(function(x){return x.id;});
-      les = les.filter(function(x){return x.studentId!==id;});
-      items = items.filter(function(x){return delLids.indexOf(x.l)<0;});
-      return true;
-    },
-    getLessons:function(sid){ return clone(sorted(les.filter(function(l){return l.studentId===sid;}))); },
-    getLesson:function(id){ var l=les.filter(function(x){return x.id===id;})[0]; var r=clone(l); r.items=clone(items.filter(function(i){return i.l===id;})); return r; },
-    getLatestLesson:function(sid){ var s=sorted(les.filter(function(l){return l.studentId===sid;})); return s.length?MOCK.getLesson(s[0].id):null; },
-    saveLesson:function(l){ if(l.id){ var x=les.filter(function(a){return a.id===l.id;})[0]; x.date=l.date;x.grade=l.grade; } else { l.id='L'+('000'+(les.length+1)).slice(-4); les.push({id:l.id,studentId:l.studentId,date:l.date,grade:l.grade}); }
-      items=items.filter(function(i){return i.l!==l.id;}); l.items.forEach(function(i){items.push({l:l.id,part:i.part,topic:i.topic,sub:i.sub,comment:i.comment,hw:i.hw});}); return {id:l.id}; }
-  };
-})();
 
 /* ================= สถานะ ================= */
 var S = { view:'home', tab:'active', students:{active:[],archived:[]}, student:null, lessons:[], lesson:null, dirty:false, save:'idle', saveMsg:'', focus:null };
@@ -217,7 +192,7 @@ function busy(on){
 function modal(html){ $layer.innerHTML='<div class="ov" id="ov"><div class="modal">'+html+'</div></div>'; }
 function closeModal(){ $layer.innerHTML=''; }
 
-/* กล่องยืนยัน ปรับแต่งข้อความปุ่ม ตอบรับ / ยกเลิก ได้อิสระ */
+/* กล่องยืนยัน 2 ปุ่ม (ตอบรับ / ยกเลิก) */
 function confirmBox(msg, okLabel, danger, cancelLabel){
   return new Promise(function(resolve){
     modal('<div class="mb" style="padding-top:24px;font-size:18px;line-height:1.5">'+esc(msg)+'</div>'+
@@ -265,7 +240,7 @@ function header(opts){
 
 function renderHome(){
   var list=S.students[S.tab]||[];
-  var html=header({title:'บันทึกการเรียน',right:'<button class="hbtn" data-act="refresh" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล">'+IC.refresh+'</button>'});
+  var html=header({title:'บันทึกการเรียน<span class="ver">'+esc(APP_VERSION)+'</span>',right:'<button class="hbtn" data-act="refresh" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล">'+IC.refresh+'</button>'});
   html+='<main><div class="tabs"><button class="tab '+(S.tab==='active'?'on':'')+'" data-act="tab" data-v="active">นักเรียน ('+S.students.active.length+')</button>'+
     '<button class="tab '+(S.tab==='archived'?'on':'')+'" data-act="tab" data-v="archived">ข้อมูลเก่า ('+S.students.archived.length+')</button><span class="sp"></span>'+
     (S.tab==='active'?'<button class="btn" data-act="add-student">'+IC.plus+'เพิ่มนักเรียน</button>':'')+'</div>';
@@ -403,13 +378,11 @@ function saveLesson(){
   }).catch(function(e){ S.save='err'; refreshSaveBtn(); toast('บันทึกไม่สำเร็จ: '+e.message,true); });
 }
 
-/* ฟังก์ชันยืนยัน 2 ครั้งก่อนลบข้อมูลนักเรียน */
+/* ยืนยัน 2 ครั้งก่อนลบข้อมูลนักเรียนออกจาก Google Sheets */
 function handleDeleteStudent(st){
   if(!st) return;
-  // ครั้งที่ 1: "ต้องการลบข้อมูลนักเรียนใช่หรือไม่" -> ตอบ ใช่ / ยกเลิก
   confirmBox('ต้องการลบข้อมูลนักเรียนใช่หรือไม่', 'ใช่', true, 'ยกเลิก').then(function(step1){
     if(!step1) return;
-    // ครั้งที่ 2: "ลบข้อมูลของ (ชื่อนักเรียน) โปรดยืนยัน" -> ตอบ ยืนยัน / ยกเลิก
     confirmBox('ลบข้อมูลของ ' + st.name + ' โปรดยืนยัน', 'ยืนยัน', true, 'ยกเลิก').then(function(step2){
       if(!step2) return;
       busy(true);
