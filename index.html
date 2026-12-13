@@ -1,487 +1,56 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>บันทึกการเรียน</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;700&display=swap" rel="stylesheet">
-<style>
-:root{
-  --p:#4B2182; --pm:#7B52B8; --pl:#EDE7F6; --pll:#F6F2FB;
-  --bg:#F7F5FA; --text:#2B2433; --muted:#7A7085; --line:#DCD2EA;
-  --red:#C62828; --ok:#2E7D32;
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Noto Sans Thai',system-ui,sans-serif;font-size:17px}
-button{font-family:inherit;font-size:inherit;cursor:pointer}
-svg{width:24px;height:24px;display:block}
-#app{min-height:100vh;padding-bottom:110px}
+/**
+ * ลบข้อมูลนักเรียน รวมถึงประวัติวันเรียนและรายการย่อยทั้งหมดออกจาก Google Sheets
+ */
+function deleteStudent(studentId) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
 
-/* header */
-header{position:sticky;top:0;z-index:20;background:var(--p);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:64px}
-header h1{flex:1;margin:0;font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-header h1 small{font-weight:400;opacity:.85;font-size:16px;margin-left:8px}
-.hbtn{width:48px;height:48px;border:0;border-radius:12px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
-.hbtn:active{background:rgba(255,255,255,.18)}
+  try {
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    const sid = String(studentId);
 
-/* save icon */
-.save{position:relative;width:48px;height:48px;border:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:#fff;opacity:.55;transition:.15s}
-.save svg{width:26px;height:26px}
-.save.dirty{opacity:1;background:#fff;color:var(--p)}
-.save.dirty::after{content:"";position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:#FF7043;border:2px solid #fff}
-.save.saving{opacity:1;background:#fff;color:var(--pm)}
-.save.saving svg{animation:spin 1s linear infinite}
-.save.ok{opacity:1;background:#fff;color:var(--ok)}
-.save.err{opacity:1;background:#fff;color:var(--red)}
-.modal .save{background:var(--pl);color:var(--p);opacity:1}
-@keyframes spin{to{transform:rotate(360deg)}}
-.errtxt{color:#fff;font-size:14px;margin-right:4px;background:var(--red);padding:4px 10px;border-radius:10px}
-
-main{max-width:1180px;margin:0 auto;padding:18px 16px}
-
-/* tabs / buttons */
-.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
-.tab{border:2px solid var(--p);background:#fff;color:var(--p);border-radius:24px;padding:10px 20px;font-weight:500;min-height:48px}
-.tab.on{background:var(--p);color:#fff}
-.sp{flex:1}
-.btn{border:0;border-radius:12px;background:var(--p);color:#fff;padding:12px 20px;min-height:48px;font-weight:500;display:inline-flex;align-items:center;gap:8px}
-.btn svg{width:20px;height:20px}
-.btn.light{background:var(--pl);color:var(--p)}
-.btn.red{background:var(--red)}
-.btn.sm{min-height:44px;padding:8px 14px;font-size:16px}
-.btn:active{filter:brightness(.92)}
-
-/* cards */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
-.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 1px 3px rgba(75,33,130,.06)}
-.card:active{background:var(--pl)}
-.card .nm{font-size:20px;font-weight:700;color:var(--p)}
-.card .sc{color:var(--muted);margin-top:2px}
-.card .acts{display:flex;gap:8px;margin-top:12px}
-.empty{color:var(--muted);text-align:center;padding:40px 10px}
-.lrow{display:flex;align-items:center;gap:12px}
-.badge{background:var(--pl);color:var(--p);border-radius:20px;padding:4px 14px;font-weight:500;font-size:15px}
-.dt{font-size:19px;font-weight:700}
-
-/* lesson */
-.top{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:14px;margin-bottom:16px}
-.fld{display:flex;flex-direction:column;gap:4px}
-.fld label{font-size:14px;color:var(--muted)}
-input,select,textarea{font-family:inherit;font-size:17px;border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;min-height:46px;background:#fff;color:var(--text);width:100%}
-input:focus,select:focus,textarea:focus{outline:2px solid var(--pm);border-color:var(--pm)}
-textarea{resize:none;overflow:hidden;line-height:1.4}
-.top .fld{min-width:190px}
-.box{background:#fff;border:1.5px solid var(--line);border-radius:16px;margin-bottom:16px;overflow:hidden}
-.box.solfege{background:var(--pl);border-color:var(--pm)}
-.box.solfege>.bh{background:var(--p);color:#fff}
-.bh{display:flex;align-items:center;gap:10px;padding:10px 14px;font-weight:700;font-size:19px}
-.part>.bh{background:var(--pm);color:#fff}
-.part>.bh input{background:rgba(255,255,255,.95);font-weight:700;max-width:340px}
-.part>.bh .lbl{white-space:nowrap}
-.bb{padding:12px 14px}
-.sec{border:1.5px solid var(--line);border-radius:12px;margin-bottom:12px;background:#fff}
-.sec>h3{margin:0;padding:8px 14px;font-size:17px;color:var(--p);background:var(--pll);border-bottom:1.5px solid var(--line);border-radius:12px 12px 0 0}
-.sec .rows{padding:8px 10px}
-.row{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:start;margin-bottom:8px}
-.hw{display:flex;align-items:center;gap:6px;height:46px;padding:0 6px;color:var(--p);font-size:15px;white-space:nowrap}
-.hw input{width:26px;height:26px;min-height:0;accent-color:var(--p);padding:0}
-.ibtn{width:46px;height:46px;border:0;border-radius:10px;background:transparent;color:var(--muted);display:flex;align-items:center;justify-content:center}
-.ibtn.del:active{background:#FDECEA;color:var(--red)}
-.ibtn svg{width:22px;height:22px}
-.bh .ibtn{color:#fff}
-.bh .ibtn:active{background:rgba(255,255,255,.2)}
-.addrow{border:2px dashed var(--pm);background:transparent;color:var(--p);border-radius:10px;padding:8px 14px;min-height:44px;font-size:16px;display:inline-flex;gap:6px;align-items:center}
-.addrow svg{width:18px;height:18px}
-.colh{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;padding:0 10px;margin-top:8px;color:var(--muted);font-size:14px}
-.colh span:nth-child(3){width:86px}.colh span:nth-child(4){width:46px}
-
-/* FAB */
-.fab{position:fixed;right:22px;bottom:22px;width:64px;height:64px;border-radius:50%;border:0;background:var(--p);color:#fff;box-shadow:0 4px 14px rgba(75,33,130,.45);display:flex;align-items:center;justify-content:center;z-index:30}
-.fab svg{width:30px;height:30px}
-.fab:active{background:var(--pm)}
-
-/* modal / toast / loading */
-.ov{position:fixed;inset:0;background:rgba(30,15,50,.5);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
-.modal{background:#fff;border-radius:18px;width:100%;max-width:520px;max-height:92vh;overflow:auto;box-shadow:0 10px 40px rgba(0,0,0,.3)}
-.mh{display:flex;align-items:center;gap:8px;padding:12px 14px 12px 20px;border-bottom:1.5px solid var(--line)}
-.mh h2{flex:1;margin:0;font-size:20px;color:var(--p)}
-.mb{padding:16px 20px}
-.mb .fld{margin-bottom:14px}
-.mf{display:flex;gap:10px;justify-content:flex-end;padding:12px 20px 18px}
-.two{display:flex;gap:10px}
-.toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#2B2433;color:#fff;padding:12px 20px;border-radius:24px;z-index:80;max-width:90vw;font-size:16px}
-.toast.err{background:var(--red)}
-.load{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:70;display:flex;align-items:center;justify-content:center;color:var(--p);font-weight:700;font-size:19px;gap:12px}
-.spin{width:30px;height:30px;border:4px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:spin .9s linear infinite}
-
-@media (max-width:760px){
-  .row{grid-template-columns:1fr 1fr}
-  .row .hw,.row .ibtn{grid-column:auto}
-  .colh{display:none}
-}
-</style>
-</head>
-<body>
-<div id="app"></div>
-<div id="layer"></div>
-
-<script>
-/* ================= ไอคอน ================= */
-var IC = {
-  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>',
-  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>',
-  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
-  refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>',
-  plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
-  trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
-  edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>',
-  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>',
-  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
-};
-
-/* ================= ค่าคงที่ ================= */
-var DAYS = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'];
-var GRADES = ['Pre grade','Pre grade 13','13','12','11','10','9','8','7','6','5','4','3'];
-var TOPICS = [['scale','Scale'],['exercise','Exercise'],['repertoire','Repertoire']];
-function isPre(g){ return g==='Pre grade' || g==='Pre grade 13'; }
-
-/* ================= ตัวเชื่อมข้อมูล =================
-   ใช้ google.script.run เมื่อรันใน Apps Script
-   ถ้าเปิดไฟล์นี้ตรง ๆ ในเบราว์เซอร์ จะใช้ข้อมูลจำลอง (สำหรับทดสอบหน้าตา) */
-var HAS_GAS = (typeof google !== 'undefined' && google.script && google.script.run);
-function api(fn){
-  var args = Array.prototype.slice.call(arguments,1);
-  return new Promise(function(resolve,reject){
-    if(HAS_GAS){
-      var r = google.script.run.withSuccessHandler(resolve).withFailureHandler(function(e){ reject(new Error((e && e.message) || String(e))); });
-      r[fn].apply(r,args);
-    } else {
-      setTimeout(function(){ try{ resolve(MOCK[fn].apply(null,args)); }catch(e){ reject(e); } }, 250);
+    // 1. ลบแถวของนักเรียนในชีต Students (วนจากล่างขึ้นบนเพื่อไม่ให้ index เพี้ยน)
+    const shS = ss.getSheetByName(SHEET_STUDENTS);
+    if (shS) {
+      const dataS = shS.getDataRange().getValues();
+      for (let i = dataS.length - 1; i >= 1; i--) {
+        if (String(dataS[i][0]) === sid) {
+          shS.deleteRow(i + 1);
+        }
+      }
     }
-  });
-}
-var MOCK = (function(){
-  var st=[{id:'ST0001',name:'น้องมิว',day:'เสาร์',time:'10:00'},{id:'ST0002',name:'น้องบอส',day:'อาทิตย์',time:'13:30'},{id:'ST0003',name:'น้องมิว',day:'พุธ',time:'17:00'}];
-  var old=[{id:'ST0004',name:'น้องฟ้า',day:'ศุกร์',time:'16:00'}];
-  var les=[{id:'L0001',studentId:'ST0001',date:'2026-11-29',grade:'Pre grade'},{id:'L0002',studentId:'ST0001',date:'2026-12-06',grade:'Pre grade'},{id:'L0003',studentId:'ST0002',date:'2026-12-06',grade:'8'}];
-  var items=[
-   {l:'L0002',part:'',topic:'Solfege Singing',sub:'ร้อง Do-Re-Mi-Fa-Sol',comment:'',hw:true},
-   {l:'L0002',part:'Key C',topic:'Scale',sub:'C major 2 octaves',comment:'เร็วขึ้นเล็กน้อย',hw:true},
-   {l:'L0002',part:'Key C',topic:'Repertoire',sub:'Ode to Joy',comment:'ซ้อมช้า ๆ',hw:false},
-   {l:'L0002',part:'Key G',topic:'Exercise',sub:'Exercise 2',comment:'',hw:true},
-   {l:'L0001',part:'Key C',topic:'Scale',sub:'C major 1 octave',comment:'มือขวาให้สม่ำเสมอ',hw:true},
-   {l:'L0003',part:'Key C',topic:'Repertoire',sub:'Etude No.3',comment:'เน้นจังหวะ',hw:true}];
-  function clone(x){return JSON.parse(JSON.stringify(x));}
-  function sorted(a){return a.slice().sort(function(x,y){return x.date<y.date?1:(x.date>y.date?-1:(x.id<y.id?1:-1));});}
-  return {
-    getStudents:function(){return clone({active:st,archived:old});},
-    saveStudent:function(s){ if(!String(s.name||'').trim()) throw new Error('กรุณาใส่ชื่อนักเรียน');
-      if(s.id){ [st,old].forEach(function(a){a.forEach(function(x){if(x.id===s.id){x.name=s.name;x.day=s.day;x.time=s.time;}});}); return s.id; }
-      var id='ST'+('000'+(st.length+old.length+1)).slice(-4); st.push({id:id,name:s.name,day:s.day,time:s.time}); return id; },
-    moveStudent:function(id,toArch){ var from=toArch?st:old, to=toArch?old:st; var i=from.findIndex(function(x){return x.id===id;}); to.push(from.splice(i,1)[0]); return true; },
-    getLessons:function(sid){ return clone(sorted(les.filter(function(l){return l.studentId===sid;}))); },
-    getLesson:function(id){ var l=les.filter(function(x){return x.id===id;})[0]; var r=clone(l); r.items=clone(items.filter(function(i){return i.l===id;})); return r; },
-    getLatestLesson:function(sid){ var s=sorted(les.filter(function(l){return l.studentId===sid;})); return s.length?MOCK.getLesson(s[0].id):null; },
-    saveLesson:function(l){ if(l.id){ var x=les.filter(function(a){return a.id===l.id;})[0]; x.date=l.date;x.grade=l.grade; } else { l.id='L'+('000'+(les.length+1)).slice(-4); les.push({id:l.id,studentId:l.studentId,date:l.date,grade:l.grade}); }
-      items=items.filter(function(i){return i.l!==l.id;}); l.items.forEach(function(i){items.push({l:l.id,part:i.part,topic:i.topic,sub:i.sub,comment:i.comment,hw:i.hw});}); return {id:l.id}; }
-  };
-})();
 
-/* ================= สถานะ ================= */
-var S = { view:'home', tab:'active', students:{active:[],archived:[]}, student:null, lessons:[], lesson:null, dirty:false, save:'idle', saveMsg:'', focus:null };
-var $app = document.getElementById('app'), $layer = document.getElementById('layer');
-
-function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
-function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
-function fmtDate(s){ var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||''); if(!m) return s||'-'; return new Date(+m[1],+m[2]-1,+m[3]).toLocaleDateString('th-TH',{weekday:'short',day:'numeric',month:'short',year:'numeric'}); }
-function schedule(st){ return (st.day||'-') + (st.time ? ' ' + st.time + ' น.' : ''); }
-
-/* ================= ตัวช่วย UI ================= */
-function toast(msg,isErr){
-  var t=document.createElement('div'); t.className='toast'+(isErr?' err':''); t.textContent=msg; document.body.appendChild(t);
-  setTimeout(function(){ t.remove(); }, 2600);
-}
-function busy(on){
-  var el=document.getElementById('loading');
-  if(on && !el){ var d=document.createElement('div'); d.id='loading'; d.className='load'; d.innerHTML='<div class="spin"></div>กำลังโหลด…'; document.body.appendChild(d); }
-  if(!on && el) el.remove();
-}
-function modal(html){ $layer.innerHTML='<div class="ov" id="ov"><div class="modal">'+html+'</div></div>'; }
-function closeModal(){ $layer.innerHTML=''; }
-function confirmBox(msg,okLabel,danger){
-  return new Promise(function(resolve){
-    modal('<div class="mb" style="padding-top:24px;font-size:18px">'+esc(msg)+'</div><div class="mf"><button class="btn light" data-act="cfm-no">ยกเลิก</button><button class="btn '+(danger?'red':'')+'" data-act="cfm-yes">'+esc(okLabel||'ยืนยัน')+'</button></div>');
-    $layer.onclick=function(e){
-      var a=e.target.closest('[data-act]'); if(!a) return;
-      if(a.dataset.act==='cfm-yes'){ $layer.onclick=null; closeModal(); resolve(true); }
-      else if(a.dataset.act==='cfm-no'){ $layer.onclick=null; closeModal(); resolve(false); }
-    };
-  });
-}
-function saveBtn(){
-  var cls={idle:'',dirty:'dirty',saving:'saving',ok:'ok',err:'err'}[S.dirty && S.save==='idle'?'dirty':S.save];
-  var icon = S.save==='ok' ? IC.check : IC.save;
-  var msg = S.save==='err' ? '<span class="errtxt">บันทึกไม่สำเร็จ ลองใหม่</span>' : '';
-  return msg+'<button class="save '+cls+'" id="savebtn" data-act="save-lesson" title="บันทึก" aria-label="บันทึก">'+icon+'</button>';
-}
-function refreshSaveBtn(){
-  var h=document.getElementById('savewrap'); if(h) h.innerHTML=saveBtn();
-}
-function setDirty(){ if(!S.dirty){ S.dirty=true; } if(S.save==='ok'||S.save==='err') S.save='idle'; refreshSaveBtn(); }
-
-/* ================= การดึงข้อมูล ================= */
-function loadStudents(){
-  busy(true);
-  return api('getStudents').then(function(r){ S.students=r; }).catch(function(e){ toast('โหลดข้อมูลไม่สำเร็จ: '+e.message,true); }).then(function(){ busy(false); });
-}
-
-/* ================= แสดงผล ================= */
-function render(){
-  if(S.view==='home') renderHome();
-  else if(S.view==='student') renderStudent();
-  else renderLesson();
-  if(S.focus){ var f=document.querySelector(S.focus); if(f) f.focus(); S.focus=null; }
-  autosize();
-}
-function header(opts){
-  return '<header>'+(opts.back?'<button class="hbtn" data-act="back" aria-label="กลับ">'+IC.back+'</button>':'')+
-    '<h1>'+opts.title+'</h1>'+(opts.right||'')+'</header>';
-}
-
-function renderHome(){
-  var list=S.students[S.tab]||[];
-  var html=header({title:'บันทึกการเรียน',right:'<button class="hbtn" data-act="refresh" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล">'+IC.refresh+'</button>'});
-  html+='<main><div class="tabs"><button class="tab '+(S.tab==='active'?'on':'')+'" data-act="tab" data-v="active">นักเรียน ('+S.students.active.length+')</button>'+
-    '<button class="tab '+(S.tab==='archived'?'on':'')+'" data-act="tab" data-v="archived">ข้อมูลเก่า ('+S.students.archived.length+')</button><span class="sp"></span>'+
-    (S.tab==='active'?'<button class="btn" data-act="add-student">'+IC.plus+'เพิ่มนักเรียน</button>':'')+'</div>';
-  if(!list.length) html+='<div class="empty">'+(S.tab==='active'?'ยังไม่มีนักเรียน กด "เพิ่มนักเรียน" เพื่อเริ่มต้น':'ยังไม่มีข้อมูลเก่า')+'</div>';
-  else html+='<div class="grid">'+list.map(function(s){
-    return '<div class="card" data-act="open-student" data-id="'+esc(s.id)+'"><div class="nm">'+esc(s.name)+'</div><div class="sc">'+esc(schedule(s))+'</div>'+
-      '<div class="acts"><button class="btn light sm" data-act="edit-student" data-id="'+esc(s.id)+'">'+IC.edit+'แก้ไข</button>'+
-      '<button class="btn light sm" data-act="move-student" data-id="'+esc(s.id)+'">'+IC.box+(S.tab==='active'?'ย้ายไปข้อมูลเก่า':'ย้ายกลับหน้าหลัก')+'</button></div></div>';
-  }).join('')+'</div>';
-  $app.innerHTML=html+'</main>';
-}
-
-function renderStudent(){
-  var st=S.student;
-  var html=header({back:true,title:esc(st.name)+'<small>'+esc(schedule(st))+'</small>',right:'<button class="hbtn" data-act="refresh" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล">'+IC.refresh+'</button>'});
-  html+='<main><div class="tabs"><span class="sp"></span><button class="btn" data-act="new-lesson">'+IC.plus+'เพิ่มวันเรียนใหม่</button></div>';
-  if(!S.lessons.length) html+='<div class="empty">ยังไม่มีบันทึกการเรียน</div>';
-  else html+='<div class="grid">'+S.lessons.map(function(l){
-    return '<div class="card" data-act="open-lesson" data-id="'+esc(l.id)+'"><div class="lrow"><span class="dt">'+esc(fmtDate(l.date))+'</span><span class="sp"></span><span class="badge">'+esc(l.grade)+'</span></div></div>';
-  }).join('')+'</div>';
-  html+='</main><button class="fab" data-act="copy-latest" title="คัดลอกข้อมูลวันล่าสุดมาเป็นวันใหม่" aria-label="คัดลอกข้อมูลวันล่าสุดมาเป็นวันใหม่">'+IC.copy+'</button>';
-  $app.innerHTML=html;
-}
-
-function rowHtml(p,t,r,row){
-  var d='data-p="'+p+'" data-t="'+t+'" data-r="'+r+'"';
-  return '<div class="row"><input type="text" placeholder="หัวข้อย่อย" value="'+esc(row.sub)+'" data-f="sub" '+d+'>'+
-    '<textarea rows="1" placeholder="คอมเม้นท์" data-f="comment" '+d+'>'+esc(row.comment)+'</textarea>'+
-    '<label class="hw"><input type="checkbox" data-f="hw" '+d+(row.hw?' checked':'')+'>การบ้าน</label>'+
-    '<button class="ibtn del" data-act="del-row" '+d+' title="ลบแถว" aria-label="ลบแถว">'+IC.trash+'</button></div>';
-}
-function rowsBlock(p,t,rows){
-  return '<div class="colh"><span>หัวข้อย่อย</span><span>คอมเม้นท์</span><span></span><span></span></div>'+
-    rows.map(function(row,r){ return rowHtml(p,t,r,row); }).join('')+
-    '<button class="addrow" data-act="add-row" data-p="'+p+'" data-t="'+t+'">'+IC.plus+'เพิ่มแถว</button>';
-}
-
-function renderLesson(){
-  var L=S.lesson;
-  var title=L.id?esc(fmtDate(L.date)):'วันเรียนใหม่';
-  var html=header({back:true,title:esc(S.student.name)+'<small>'+title+'</small>',right:'<span id="savewrap" style="display:flex;align-items:center">'+saveBtn()+'</span>'});
-  html+='<main><div class="top"><div class="fld"><label>วันที่เรียน</label><input type="date" data-f="date" value="'+esc(L.date)+'"></div>'+
-    '<div class="fld"><label>เกรด</label><select data-f="grade"><option value="">เลือกเกรด</option>'+GRADES.map(function(g){return '<option'+(g===L.grade?' selected':'')+'>'+g+'</option>';}).join('')+'</select></div></div>';
-  if(isPre(L.grade)){
-    html+='<div class="box solfege"><div class="bh">Solfege Singing</div><div class="bb">'+rowsBlock('s','solfege',L.solfege)+'</div></div>';
-  }
-  L.parts.forEach(function(part,p){
-    html+='<div class="box part"><div class="bh"><span class="lbl">Part</span><input type="text" placeholder="ชื่อ Part เช่น Key C" value="'+esc(part.name)+'" data-f="pname" data-p="'+p+'"><span class="sp"></span>'+
-      '<button class="ibtn" data-act="del-part" data-p="'+p+'" title="ลบ Part" aria-label="ลบ Part">'+IC.trash+'</button></div><div class="bb">';
-    TOPICS.forEach(function(t){ html+='<div class="sec"><h3>'+t[1]+'</h3><div class="rows">'+rowsBlock(p,t[0],part[t[0]])+'</div></div>'; });
-    html+='</div></div>';
-  });
-  html+='<button class="btn" data-act="add-part">'+IC.plus+'เพิ่ม Part</button></main>';
-  $app.innerHTML=html;
-}
-
-function autosize(){
-  document.querySelectorAll('textarea').forEach(function(t){ t.style.height='auto'; t.style.height=Math.max(46,t.scrollHeight+2)+'px'; });
-}
-
-/* ================= โมเดลวันเรียน ================= */
-function blankRow(){ return {sub:'',comment:'',hw:false}; }
-function blankPart(name){ return {name:name||'',scale:[blankRow()],exercise:[blankRow()],repertoire:[blankRow()]}; }
-function ensureRows(L){
-  if(!L.solfege.length) L.solfege.push(blankRow());
-  if(!L.parts.length) L.parts.push(blankPart('Part 1'));
-  L.parts.forEach(function(p){ TOPICS.forEach(function(t){ if(!p[t[0]].length) p[t[0]].push(blankRow()); }); });
-}
-function lessonFromServer(l){
-  var m={id:l.id,studentId:l.studentId,date:l.date,grade:l.grade,solfege:[],parts:[]}, idx={};
-  l.items.forEach(function(it){
-    var row={sub:it.sub,comment:it.comment,hw:!!it.hw};
-    if(it.topic==='Solfege Singing'){ m.solfege.push(row); return; }
-    if(!(it.part in idx)){ idx[it.part]=m.parts.length; m.parts.push({name:it.part,scale:[],exercise:[],repertoire:[]}); }
-    var key=String(it.topic).toLowerCase(); var part=m.parts[idx[it.part]];
-    (part[key]||part.scale).push(row);
-  });
-  ensureRows(m); return m;
-}
-function nonEmpty(r){ return String(r.sub).trim()!=='' || String(r.comment).trim()!==''; }
-function lessonPayload(){
-  var L=S.lesson, items=[];
-  if(isPre(L.grade)) L.solfege.forEach(function(r){ if(nonEmpty(r)) items.push({part:'',topic:'Solfege Singing',sub:r.sub,comment:r.comment,hw:r.hw}); });
-  L.parts.forEach(function(p,i){
-    var name=String(p.name).trim()||('Part '+(i+1)), any=false;
-    TOPICS.forEach(function(t){ p[t[0]].forEach(function(r){ if(nonEmpty(r)){ any=true; items.push({part:name,topic:t[1],sub:r.sub,comment:r.comment,hw:r.hw}); } }); });
-    if(!any) items.push({part:name,topic:'Scale',sub:'',comment:'',hw:false});
-  });
-  return {id:L.id||'',studentId:L.studentId,date:L.date,grade:L.grade,items:items};
-}
-function getRows(p,t){ return t==='solfege' ? S.lesson.solfege : S.lesson.parts[+p][t]; }
-
-/* ================= การนำทาง ================= */
-function goHome(){ S.view='home'; S.student=null; S.lesson=null; S.dirty=false; S.save='idle'; render(); }
-function loadLessons(){
-  busy(true);
-  return api('getLessons',S.student.id).then(function(r){ S.lessons=r; }).catch(function(e){ toast('โหลดไม่สำเร็จ: '+e.message,true); }).then(function(){ busy(false); });
-}
-function openStudent(id){
-  var st=S.students.active.concat(S.students.archived).filter(function(x){return x.id===id;})[0]; if(!st) return;
-  S.student=st; S.view='student'; S.lessons=[]; loadLessons().then(render); render();
-}
-function leaveLesson(){
-  var go=function(){ S.view='student'; S.lesson=null; S.dirty=false; S.save='idle'; loadLessons().then(render); render(); };
-  if(S.dirty) confirmBox('มีการแก้ไขที่ยังไม่ได้บันทึก ต้องการออกจากหน้านี้โดยไม่บันทึกหรือไม่?','ออกโดยไม่บันทึก',true).then(function(ok){ if(ok) go(); });
-  else go();
-}
-function openLesson(id){
-  busy(true);
-  api('getLesson',id).then(function(l){ S.lesson=lessonFromServer(l); S.view='lesson'; S.dirty=false; S.save='idle'; render(); })
-    .catch(function(e){ toast('เปิดวันเรียนไม่สำเร็จ: '+e.message,true); }).then(function(){ busy(false); });
-}
-function newLesson(copyFrom){
-  var L;
-  if(copyFrom){ L=lessonFromServer(copyFrom); L.id=''; }
-  else { L={id:'',studentId:S.student.id,date:'',grade:'',solfege:[],parts:[]}; ensureRows(L); if(S.lessons.length) L.grade=S.lessons[0].grade; }
-  L.studentId=S.student.id; L.date=today();
-  S.lesson=L; S.view='lesson'; S.dirty=true; S.save='idle'; render();
-}
-
-/* ================= บันทึก ================= */
-function saveLesson(){
-  if(S.save==='saving') return;
-  var L=S.lesson;
-  if(!L.date){ toast('กรุณาเลือกวันที่',true); return; }
-  if(!L.grade){ toast('กรุณาเลือกเกรด',true); return; }
-  S.save='saving'; refreshSaveBtn();
-  api('saveLesson',lessonPayload()).then(function(r){
-    L.id=r.id; S.dirty=false; S.save='ok'; refreshSaveBtn();
-    var h=document.querySelector('header h1'); if(h) h.innerHTML=esc(S.student.name)+'<small>'+esc(fmtDate(L.date))+'</small>';
-    setTimeout(function(){ if(S.save==='ok'){ S.save='idle'; refreshSaveBtn(); } },1600);
-  }).catch(function(e){ S.save='err'; refreshSaveBtn(); toast('บันทึกไม่สำเร็จ: '+e.message,true); });
-}
-
-function studentForm(st){
-  var isNew=!st, s=st||{id:'',name:'',day:'เสาร์',time:'10:00'};
-  var tm=/^(\d{1,2}):(\d{2})$/.exec(s.time||'')||['','10','00'], hh=('0'+tm[1]).slice(-2), mm=tm[2];
-  var hours='',mins='',mlist=[]; for(var m=0;m<60;m+=5) mlist.push(('0'+m).slice(-2)); if(mlist.indexOf(mm)<0){ mlist.push(mm); mlist.sort(); }
-  for(var h=0;h<24;h++){ var v=('0'+h).slice(-2); hours+='<option'+(v===hh?' selected':'')+'>'+v+'</option>'; }
-  mlist.forEach(function(v){ mins+='<option'+(v===mm?' selected':'')+'>'+v+'</option>'; });
-  modal('<div class="mh"><h2>'+(isNew?'เพิ่มนักเรียน':'แก้ไขนักเรียน')+'</h2><button class="save dirty" style="opacity:1" data-act="save-student" title="บันทึก" aria-label="บันทึก">'+IC.save+'</button>'+
-    '<button class="ibtn" data-act="close-modal" aria-label="ปิด" style="font-size:26px;color:var(--muted)">✕</button></div>'+
-    '<div class="mb"><div class="fld"><label>ชื่อนักเรียน</label><input type="text" id="f-name" value="'+esc(s.name)+'"></div>'+
-    '<div class="fld"><label>วันที่เรียน</label><select id="f-day">'+DAYS.map(function(d){return '<option'+(d===s.day?' selected':'')+'>'+d+'</option>';}).join('')+'</select></div>'+
-    '<div class="fld"><label>เวลาเรียน (24 ชั่วโมง)</label><div class="two"><select id="f-h">'+hours+'</select><select id="f-m">'+mins+'</select></div></div></div>');
-  $layer.onclick=function(e){
-    var a=e.target.closest('[data-act]'); if(!a) return;
-    if(a.dataset.act==='close-modal'){ $layer.onclick=null; closeModal(); }
-    if(a.dataset.act==='save-student'){
-      var payload={id:s.id,name:document.getElementById('f-name').value,day:document.getElementById('f-day').value,time:document.getElementById('f-h').value+':'+document.getElementById('f-m').value};
-      if(!payload.name.trim()){ toast('กรุณาใส่ชื่อนักเรียน',true); return; }
-      a.classList.remove('dirty'); a.classList.add('saving');
-      api('saveStudent',payload).then(function(){ $layer.onclick=null; closeModal(); toast('บันทึกแล้ว'); return loadStudents(); }).then(function(){
-        if(S.view==='student'){ var f=S.students.active.concat(S.students.archived).filter(function(x){return x.id===S.student.id;})[0]; if(f) S.student=f; }
-        render();
-      }).catch(function(e){ a.classList.remove('saving'); a.classList.add('dirty'); toast('บันทึกไม่สำเร็จ: '+e.message,true); });
+    // 2. ค้นหาและลบประวัติวันเรียนของนักเรียนคนนี้ในชีต Lessons
+    const shL = ss.getSheetByName(SHEET_LESSONS);
+    const deletedLessonIds = {};
+    if (shL) {
+      const dataL = shL.getDataRange().getValues();
+      for (let i = dataL.length - 1; i >= 1; i--) {
+        if (String(dataL[i][1]) === sid) {
+          deletedLessonIds[String(dataL[i][0])] = true;
+          shL.deleteRow(i + 1);
+        }
+      }
     }
-  };
+
+    // 3. ลบรายการบทเรียนย่อยทั้งหมดที่ผูกกับวันเรียนที่ถูกลบในชีต Items
+    const shI = ss.getSheetByName(SHEET_ITEMS);
+    if (shI && Object.keys(deletedLessonIds).length > 0) {
+      const dataI = shI.getDataRange().getValues();
+      const keptRows = [dataI[0]]; // เก็บหัวตารางไว้
+      for (let i = 1; i < dataI.length; i++) {
+        if (!deletedLessonIds[String(dataI[i][0])]) {
+          keptRows.push(dataI[i]);
+        }
+      }
+      shI.clearContents();
+      if (keptRows.length > 0) {
+        shI.getRange(1, 1, keptRows.length, keptRows[0].length).setValues(keptRows);
+      }
+    }
+
+    return true;
+  } finally {
+    lock.releaseLock();
+  }
 }
-
-/* ================= เหตุการณ์ ================= */
-document.addEventListener('input',function(e){
-  var el=e.target, f=el.dataset && el.dataset.f; if(!f || !S.lesson) return;
-  var L=S.lesson;
-  if(f==='sub'||f==='comment'){ getRows(el.dataset.p,el.dataset.t)[+el.dataset.r][f]=el.value; if(f==='comment'){ el.style.height='auto'; el.style.height=Math.max(46,el.scrollHeight+2)+'px'; } }
-  else if(f==='pname'){ L.parts[+el.dataset.p].name=el.value; }
-  else if(f==='date'){ L.date=el.value; }
-  else return;
-  setDirty();
-});
-document.addEventListener('change',function(e){
-  var el=e.target, f=el.dataset && el.dataset.f; if(!f || !S.lesson) return;
-  if(f==='hw'){ getRows(el.dataset.p,el.dataset.t)[+el.dataset.r].hw=el.checked; setDirty(); }
-  else if(f==='grade'){
-    var L=S.lesson, old=L.grade, nw=el.value;
-    if(isPre(old) && !isPre(nw) && L.solfege.some(nonEmpty)){
-      confirmBox('เกรดนี้ไม่มี Solfege Singing ข้อมูล Solfege ที่กรอกไว้จะไม่ถูกบันทึก ต้องการเปลี่ยนเกรดหรือไม่?','เปลี่ยนเกรด',true).then(function(ok){
-        if(ok){ L.grade=nw; setDirty(); render(); } else { el.value=old; }
-      });
-    } else { L.grade=nw; setDirty(); render(); }
-  }
-});
-window.addEventListener('beforeunload',function(e){ if(S.dirty){ e.preventDefault(); e.returnValue=''; } });
-
-document.addEventListener('click',function(e){
-  var a=e.target.closest('[data-act]'); if(!a || a.closest('#layer')) return;
-  var act=a.dataset.act, d=a.dataset;
-  switch(act){
-    case 'tab': S.tab=d.v; render(); break;
-    case 'refresh':
-      if(S.view==='home') loadStudents().then(render);
-      else if(S.view==='student') loadLessons().then(render);
-      break;
-    case 'add-student': studentForm(null); break;
-    case 'edit-student': studentForm(S.students.active.concat(S.students.archived).filter(function(x){return x.id===d.id;})[0]); break;
-    case 'move-student':
-      var toArch=S.tab==='active', who=S.students.active.concat(S.students.archived).filter(function(x){return x.id===d.id;})[0];
-      confirmBox((toArch?'ย้าย "':'ย้ายกลับหน้าหลัก "')+who.name+(toArch?'" ไปข้อมูลเก่า?':'"?')+' (ประวัติการเรียนไม่หาย)','ยืนยัน').then(function(ok){
-        if(!ok) return; busy(true);
-        api('moveStudent',d.id,toArch).then(function(){ return loadStudents(); }).then(render).catch(function(er){ toast('ย้ายไม่สำเร็จ: '+er.message,true); busy(false); });
-      }); break;
-    case 'open-student': openStudent(d.id); break;
-    case 'back': if(S.view==='lesson') leaveLesson(); else goHome(); break;
-    case 'open-lesson': openLesson(d.id); break;
-    case 'new-lesson': newLesson(null); break;
-    case 'copy-latest':
-      busy(true);
-      api('getLatestLesson',S.student.id).then(function(l){
-        busy(false);
-        if(!l){ toast('ยังไม่มีข้อมูลวันก่อนหน้าให้คัดลอก',true); return; }
-        newLesson(l); toast('คัดลอกข้อมูลวันล่าสุดแล้ว กดไอคอนบันทึกเพื่อเก็บ');
-      }).catch(function(er){ busy(false); toast('คัดลอกไม่สำเร็จ: '+er.message,true); }); break;
-    case 'save-lesson': saveLesson(); break;
-    case 'add-row':
-      var rows=getRows(d.p,d.t); rows.push(blankRow()); setDirty(); S.focus='[data-f="sub"][data-p="'+d.p+'"][data-t="'+d.t+'"][data-r="'+(rows.length-1)+'"]'; render(); break;
-    case 'del-row':
-      var rs=getRows(d.p,d.t), row=rs[+d.r];
-      var doDel=function(){ rs.splice(+d.r,1); if(!rs.length) rs.push(blankRow()); setDirty(); render(); };
-      if(nonEmpty(row)) confirmBox('ลบแถวนี้หรือไม่?','ลบ',true).then(function(ok){ if(ok) doDel(); }); else doDel(); break;
-    case 'add-part':
-      S.lesson.parts.push(blankPart('')); setDirty(); S.focus='[data-f="pname"][data-p="'+(S.lesson.parts.length-1)+'"]'; render(); break;
-    case 'del-part':
-      var pt=S.lesson.parts[+d.p];
-      confirmBox('ลบ Part "'+(pt.name||'ไม่มีชื่อ')+'" พร้อมข้อมูลทั้งหมดในนั้นหรือไม่?','ลบ Part',true).then(function(ok){
-        if(!ok) return; S.lesson.parts.splice(+d.p,1); if(!S.lesson.parts.length) S.lesson.parts.push(blankPart('Part 1')); setDirty(); render();
-      }); break;
-  }
-});
-/* ================= เริ่มต้น ================= */
-loadStudents().then(render);
-</script>
-</body>
-</html>
