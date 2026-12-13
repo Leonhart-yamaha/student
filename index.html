@@ -54,20 +54,21 @@ main{max-width:1280px;margin:0 auto;padding:18px 16px}
 .btn.sm{min-height:44px;padding:8px 12px;font-size:15px}
 .btn:active{filter:brightness(.92)}
 
-/* day accordions */
-.day-list{display:flex;flex-direction:column;gap:12px}
-.day-acc{background:#fff;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:0 1px 3px rgba(75,33,130,.06)}
-.day-acc.open{border-color:var(--pm)}
-.day-bar{width:100%;border:0;background:#fff;color:var(--p);padding:14px 18px;min-height:58px;display:flex;align-items:center;gap:12px;text-align:left;transition:.15s}
-.day-acc.open .day-bar{background:var(--pl)}
-.day-bar:active{background:var(--pll)}
-.day-title{font-size:19px;font-weight:700}
-.day-cnt{background:var(--pll);color:var(--p);border:1px solid var(--line);border-radius:20px;padding:3px 12px;font-size:14px;font-weight:500}
-.day-acc.open .day-cnt{background:#fff}
-.day-chev{transition:transform .2s;color:var(--pm)}
-.day-acc.open .day-chev{transform:rotate(180deg)}
-.day-panel{padding:14px;border-top:1.5px solid var(--line);background:var(--pll)}
-.day-panel .grid{grid-template-columns:1fr}
+/* day button strip + drawer panel (เหมือนคลิปตัวอย่าง) */
+.day-board{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 6px rgba(75,33,130,.07)}
+.day-btn-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
+.day-pill{flex:1 0 140px;min-width:140px;min-height:52px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--pll);color:var(--p);font-weight:700;font-size:17px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:.15s}
+.day-pill:hover{border-color:var(--pm)}
+.day-pill.on{background:var(--p);color:#fff;border-color:var(--p);box-shadow:0 3px 10px rgba(75,33,130,.22)}
+.day-pill-cnt{font-size:13px;font-weight:500;padding:2px 8px;border-radius:999px;background:rgba(75,33,130,.12);color:var(--p)}
+.day-pill.on .day-pill-cnt{background:rgba(255,255,255,.22);color:#fff}
+
+.day-drawer{margin-top:12px;background:var(--pll);border:1.5px solid var(--line);border-radius:14px;padding:14px}
+.day-drawer-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.day-drawer-title{font-weight:700;font-size:18px;color:var(--p)}
+.drawer-close{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--p);font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.drawer-close:active{background:var(--pl)}
+.day-drawer .grid{grid-template-columns:1fr}
 
 /* cards */
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
@@ -174,7 +175,7 @@ textarea{resize:none;overflow:hidden;line-height:1.4}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.004';
+var APP_VERSION = 'v. 1.005';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -186,8 +187,7 @@ var IC = {
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>',
-  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
-  chev:'<svg class="day-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>'
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
 };
 
 /* ================= ค่าคงที่ ================= */
@@ -239,7 +239,7 @@ function api(fn){
 
 /* ================= สถานะ ================= */
 var S = {
-  view:'home', tab:'active', openDays:{},
+  view:'home', tab:'active', activeDay:{ active:'', archived:'' },
   students:{active:[],archived:[]}, student:null,
   lessons:[], expandedLessons:{}, lessonDetails:{},
   lesson:null, dirty:false, save:'idle', saveMsg:'', focus:null
@@ -341,13 +341,16 @@ function groupStudentsByDay(list){
   return groups;
 }
 
-function isDayOpen(day){ return !!S.openDays[S.tab + ':' + day]; }
+function getSelectedDay(){ return S.activeDay[S.tab] || ''; }
 function toggleDay(day){
-  var key = S.tab + ':' + day;
-  S.openDays[key] = !S.openDays[key];
+  S.activeDay[S.tab] = (S.activeDay[S.tab] === day) ? '' : day;
   render();
 }
-function openDay(day){ S.openDays[S.tab + ':' + day] = true; }
+function closeDayDrawer(){
+  S.activeDay[S.tab] = '';
+  render();
+}
+function openDay(day){ S.activeDay[S.tab] = day; }
 
 /* ================= แสดงผล ================= */
 function render(){
@@ -375,6 +378,10 @@ function renderStudentCard(s){
 function renderHome(){
   var list=S.students[S.tab]||[];
   var groups=groupStudentsByDay(list);
+  var selDay=getSelectedDay();
+  var activeGroup=null;
+  groups.forEach(function(g){ if(g.day===selDay) activeGroup=g; });
+
   var html=header({title:'บันทึกการเรียน<span class="ver">'+esc(APP_VERSION)+'</span>',right:'<button class="hbtn" data-act="refresh" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล">'+IC.refresh+'</button>'});
   html+='<main><div class="tabs"><button class="tab '+(S.tab==='active'?'on':'')+'" data-act="tab" data-v="active">นักเรียน ('+S.students.active.length+')</button>'+
     '<button class="tab '+(S.tab==='archived'?'on':'')+'" data-act="tab" data-v="archived">ข้อมูลเก่า ('+S.students.archived.length+')</button><span class="sp"></span>'+
@@ -382,18 +389,24 @@ function renderHome(){
   if(!groups.length){
     html+='<div class="empty">'+(S.tab==='active'?'ยังไม่มีนักเรียน กด "เพิ่มนักเรียน" เพื่อเริ่มต้น':'ยังไม่มีข้อมูลเก่า')+'</div>';
   } else {
-    html+='<div class="day-list">'+groups.map(function(g){
-      var open = isDayOpen(g.day);
-      return '<div class="day-acc'+(open?' open':'')+'">'+
-        '<button class="day-bar" type="button" data-act="toggle-day" data-day="'+esc(g.day)+'" aria-expanded="'+(open?'true':'false')+'">'+
-          '<span class="day-title">วัน'+esc(g.day)+'</span>'+
-          '<span class="day-cnt">'+g.list.length+' คน</span>'+
-          '<span class="sp"></span>'+
-          IC.chev+
-        '</button>'+
-        (open ? '<div class="day-panel"><div class="grid">'+g.list.map(renderStudentCard).join('')+'</div></div>' : '')+
-      '</div>';
+    html+='<div class="day-board"><div class="day-btn-row">'+groups.map(function(g){
+      var isOn = g.day === selDay;
+      return '<button type="button" class="day-pill'+(isOn?' on':'')+'" data-act="toggle-day" data-day="'+esc(g.day)+'" aria-pressed="'+(isOn?'true':'false')+'">'+
+        '<span>วัน'+esc(g.day)+'</span>'+
+        '<span class="day-pill-cnt">'+g.list.length+'</span>'+
+      '</button>';
     }).join('')+'</div>';
+
+    if(activeGroup){
+      html+='<div class="day-drawer">'+
+        '<div class="day-drawer-head">'+
+          '<span class="day-drawer-title">วัน'+esc(activeGroup.day)+' ('+activeGroup.list.length+' คน)</span>'+
+          '<button type="button" class="drawer-close" data-act="close-day-drawer" title="ปิดแถบ" aria-label="ปิดแถบ">✕</button>'+
+        '</div>'+
+        '<div class="grid">'+activeGroup.list.map(renderStudentCard).join('')+'</div>'+
+      '</div>';
+    }
+    html+='</div>';
   }
   $app.innerHTML=html+'</main>';
 }
@@ -747,6 +760,7 @@ document.addEventListener('click',function(e){
   switch(act){
     case 'tab': S.tab=d.v; render(); break;
     case 'toggle-day': toggleDay(d.day); break;
+    case 'close-day-drawer': closeDayDrawer(); break;
     case 'refresh':
       if(S.view==='home') loadStudents().then(render);
       else if(S.view==='student'){ S.lessonDetails={}; loadLessons().then(render); }
