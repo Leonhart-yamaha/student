@@ -58,7 +58,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .add-slot-btn:active{transform:scale(.98)}
 
 /* ฟอร์มบันทึกการเรียน: ไม่มี scroll, ชิดซ้ายสุด, ยาวต่อเนื่องไปในแนวเดียว */
-.sheet-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;width:max-content;min-width:100%}
+.sheet-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:8px;flex-wrap:wrap;width:max-content;min-width:100%}
 .sheet-scroll{overflow:visible;padding-bottom:4px}
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
 
@@ -186,7 +186,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.015';
+var APP_VERSION = 'v. 1.016';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -477,8 +477,6 @@ function renderHome(){
 function renderRecordForm(rec){
   var canCopyPart = rec.parts.length >= 2;
   var html = '<div class="sheet-toolbar">'+
-    '<button type="button" class="btn light sm" data-act="cancel-record-form">ยกเลิก</button>'+
-    '<span class="sp"></span>'+
     '<button type="button" class="save dirty" data-act="save-record-form" title="บันทึก" aria-label="บันทึก">'+IC.save+'</button>'+
   '</div>';
 
@@ -712,7 +710,6 @@ document.addEventListener('click',function(e){
     case 'back-home': goHome(); break;
     case 'add-record-slot': openRecordSlot(); break;
     case 'pick-record-date': openDatePicker(); break;
-    case 'cancel-record-form': S.recordForm = null; render(); break;
     case 'save-record-form': saveCurrentRecordForm(); break;
     case 'reopen-saved-record': reopenSavedRecord(+d.idx); break;
     case 'add-part-slot':
