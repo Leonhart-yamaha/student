@@ -21,6 +21,7 @@ svg{width:22px;height:22px;display:block}
 /* header */
 header{position:sticky;top:0;z-index:20;background:var(--p);color:#fff;display:flex;align-items:center;gap:8px;padding:8px 14px;min-height:64px}
 header h1{flex:1;margin:0;font-size:21px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header h1 small{font-weight:400;opacity:.85;font-size:16px;margin-left:8px}
 header h1 .ver{font-weight:400;font-size:12px;color:rgba(255,255,255,.45);margin-left:7px;letter-spacing:.2px}
 .hbtn{width:48px;height:48px;border:0;border-radius:12px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
 .hbtn:active{background:rgba(255,255,255,.18)}
@@ -50,6 +51,13 @@ main{max-width:1360px;margin:0 auto;padding:18px 16px}
 .btn.sm{min-height:40px;padding:6px 12px;font-size:14px}
 .btn:active{filter:brightness(.92)}
 
+/* ปุ่ม "เพิ่มช่องบันทึก" กลางจอ */
+.center-action-wrap{min-height:calc(100vh - 140px);display:flex;align-items:center;justify-content:center;padding:24px 12px}
+.add-slot-btn{border:2px solid var(--pm);border-radius:16px;background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;padding:16px 28px;min-height:58px;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(75,33,130,.22);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.add-slot-btn svg{width:22px;height:22px}
+.add-slot-btn:hover{filter:brightness(1.05);box-shadow:0 8px 22px rgba(75,33,130,.28)}
+.add-slot-btn:active{transform:scale(.98)}
+
 /* home day button strip + drawer */
 .day-board{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 6px rgba(75,33,130,.07)}
 .day-btn-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
@@ -67,7 +75,8 @@ main{max-width:1360px;margin:0 auto;padding:18px 16px}
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
 .card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(75,33,130,.06)}
 .card .st-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.card .nm{font-size:20px;font-weight:700;color:var(--p);cursor:default}
+.card .nm{font-size:20px;font-weight:700;color:var(--p);cursor:pointer}
+.card .nm:hover{text-decoration:underline}
 .card .sc{color:var(--muted);font-size:17px}
 .card .acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
@@ -98,11 +107,12 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.008';
+var APP_VERSION = 'v. 1.009';
 
 /* ================= ไอคอน ================= */
 var IC = {
   save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
@@ -155,14 +165,17 @@ function api(fn){
 
 /* ================= สถานะ ================= */
 var S = {
+  view:'home',
   tab:'active',
   activeDay:{ active:'', archived:'' },
-  students:{ active:[], archived:[] }
+  students:{ active:[], archived:[] },
+  student:null
 };
 var $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function timeLabel(st){ return st.time ? st.time + ' น.' : ''; }
+function scheduleFull(st){ return (st.day||'-') + (st.time ? ' ' + st.time + ' น.' : ''); }
 
 function timeToMinutes(t){
   var m=/^(\d{1,2}):(\d{2})$/.exec(String(t||'').trim());
@@ -243,9 +256,14 @@ function closeDayDrawer(){
 function openDay(day){ S.activeDay[S.tab] = day; }
 
 /* ================= แสดงผล ================= */
+function render(){
+  if(S.view==='student' && S.student) renderStudent();
+  else renderHome();
+}
+
 function renderStudentCard(s){
   return '<div class="card" data-id="'+esc(s.id)+'">'+
-    '<div class="st-line"><span class="nm" data-act="student-name" data-id="'+esc(s.id)+'">'+esc(s.name)+'</span><span class="sc">'+esc(timeLabel(s))+'</span></div>'+
+    '<div class="st-line"><span class="nm" data-act="open-student" data-id="'+esc(s.id)+'">'+esc(s.name)+'</span><span class="sc">'+esc(timeLabel(s))+'</span></div>'+
     '<div class="acts">'+
       '<button class="btn light sm" data-act="edit-student" data-id="'+esc(s.id)+'">'+IC.edit+'แก้ไข</button>'+
       '<button class="btn light sm" data-act="move-student" data-id="'+esc(s.id)+'">'+IC.box+(S.tab==='active'?'ย้ายไปข้อมูลเก่า':'ย้ายกลับหน้าหลัก')+'</button>'+
@@ -290,7 +308,33 @@ function renderHome(){
   $app.innerHTML=html+'</main>';
 }
 
+function renderStudent(){
+  var st=S.student;
+  var html='<header>'+
+    '<button class="hbtn" data-act="back-home" aria-label="กลับ">'+IC.back+'</button>'+
+    '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+'</small><span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
+  '</header>'+
+  '<main><div class="center-action-wrap">'+
+    '<button type="button" class="add-slot-btn" data-act="add-record-slot">'+IC.plus+'เพิ่มช่องบันทึก</button>'+
+  '</div></main>';
+  $app.innerHTML=html;
+}
+
 /* ================= จัดการนักเรียน ================= */
+function openStudent(id){
+  var st=S.students.active.concat(S.students.archived).filter(function(x){return x.id===id;})[0];
+  if(!st) return;
+  S.student=st;
+  S.view='student';
+  render();
+}
+
+function goHome(){
+  S.view='home';
+  S.student=null;
+  render();
+}
+
 function handleDeleteStudent(st){
   if(!st) return;
   confirmBox('ต้องการลบข้อมูลนักเรียนใช่หรือไม่', 'ใช่', true, 'ยกเลิก', false).then(function(step1){
@@ -338,6 +382,10 @@ function studentForm(st){
         openDay(payload.day);
         return loadStudents();
       }).then(function(){
+        if(S.view==='student' && S.student){
+          var f=S.students.active.concat(S.students.archived).filter(function(x){return x.id===S.student.id;})[0];
+          if(f) S.student=f;
+        }
         render();
       }).catch(function(e){ a.classList.remove('saving'); a.classList.add('dirty'); toast('บันทึกไม่สำเร็จ: '+e.message,true); });
     }
@@ -365,8 +413,10 @@ document.addEventListener('click',function(e){
         if(!ok) return; busy(true);
         api('moveStudent',d.id,toArch).then(function(){ return loadStudents(); }).then(render).catch(function(er){ toast('ย้ายไม่สำเร็จ: '+er.message,true); busy(false); });
       }); break;
-    case 'student-name':
-      /* กดชื่อนักเรียนแล้วไม่เกิดอะไรขึ้นตามที่กำหนด */
+    case 'open-student': openStudent(d.id); break;
+    case 'back-home': goHome(); break;
+    case 'add-record-slot':
+      /* ยังไม่มี action อะไรตามที่กำหนด */
       break;
   }
 });
