@@ -71,12 +71,13 @@ main{max-width:1360px;margin:0 auto;padding:18px 16px}
 .day-drawer-title{font-weight:700;font-size:18px;color:var(--p)}
 .drawer-close{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--p);font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 
-/* cards */
+/* cards (ทั้งกล่องเป็นปุ่มกดเข้าการบันทึก) */
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
-.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 1px 3px rgba(75,33,130,.06)}
+.card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 1px 3px rgba(75,33,130,.06);transition:transform .12s ease,border-color .12s ease,background-color .12s ease}
+.card:hover{border-color:var(--pm);background:var(--pll)}
+.card:active{background:var(--pl);transform:scale(.995)}
 .card .st-line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.card .nm{font-size:20px;font-weight:700;color:var(--p);cursor:pointer}
-.card .nm:hover{text-decoration:underline}
+.card .nm{font-size:20px;font-weight:700;color:var(--p)}
 .card .sc{color:var(--muted);font-size:17px}
 .card .acts{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
 .empty{color:var(--muted);text-align:center;padding:40px 10px}
@@ -107,7 +108,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.009';
+var APP_VERSION = 'v. 1.010';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -262,8 +263,8 @@ function render(){
 }
 
 function renderStudentCard(s){
-  return '<div class="card" data-id="'+esc(s.id)+'">'+
-    '<div class="st-line"><span class="nm" data-act="open-student" data-id="'+esc(s.id)+'">'+esc(s.name)+'</span><span class="sc">'+esc(timeLabel(s))+'</span></div>'+
+  return '<div class="card" data-act="open-student" data-id="'+esc(s.id)+'">'+
+    '<div class="st-line"><span class="nm">'+esc(s.name)+'</span><span class="sc">'+esc(timeLabel(s))+'</span></div>'+
     '<div class="acts">'+
       '<button class="btn light sm" data-act="edit-student" data-id="'+esc(s.id)+'">'+IC.edit+'แก้ไข</button>'+
       '<button class="btn light sm" data-act="move-student" data-id="'+esc(s.id)+'">'+IC.box+(S.tab==='active'?'ย้ายไปข้อมูลเก่า':'ย้ายกลับหน้าหลัก')+'</button>'+
