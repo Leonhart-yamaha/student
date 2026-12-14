@@ -35,7 +35,7 @@ header h1 .ver{font-weight:400;font-size:12px;color:rgba(255,255,255,.45);margin
 .modal .save{background:var(--pl);color:var(--p)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-main{max-width:1420px;margin:0 auto;padding:12px 16px}
+main{width:100%;margin:0;padding:12px 16px}
 
 /* tabs / buttons */
 .tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
@@ -57,41 +57,41 @@ main{max-width:1420px;margin:0 auto;padding:12px 16px}
 .add-slot-btn:hover{filter:brightness(1.05);box-shadow:0 8px 22px rgba(75,33,130,.28)}
 .add-slot-btn:active{transform:scale(.98)}
 
-/* ฟอร์มบันทึกการเรียนตามโครงสร้างภาพ โทนสีม่วงของธีม */
-.sheet-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:8px;flex-wrap:wrap}
-.sheet-scroll{overflow-x:auto;padding-bottom:4px}
-.sheet-board{min-width:max-content;display:flex;flex-direction:column;gap:6px}
+/* ฟอร์มบันทึกการเรียน: ไม่มี scroll, ชิดซ้ายสุด, ยาวต่อเนื่องไปในแนวเดียว */
+.sheet-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;width:max-content;min-width:100%}
+.sheet-scroll{overflow:visible;padding-bottom:4px}
+.sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
 
-.sheet-hdr-row{display:flex;align-items:stretch;gap:8px}
-.sheet-hdr-spacer{width:146px;flex:0 0 146px}
-.shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 10px;text-align:center}
-.shdr.grade-h{width:92px;flex:0 0 92px}
-.shdr.topic-h{width:348px;flex:0 0 348px;background:var(--pm)}
+.sheet-hdr-row{display:flex;align-items:stretch;gap:6px}
+.sheet-hdr-spacer{width:136px;flex:0 0 136px}
+.shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 8px;text-align:center}
+.shdr.grade-h{width:88px;flex:0 0 88px}
+.shdr.topic-h{width:336px;flex:0 0 336px;background:var(--pm)}
 
-.sheet-body-row{display:flex;align-items:stretch;gap:8px}
-.sheet-date-col{width:146px;flex:0 0 146px;background:var(--p);border:2px solid #351460;border-radius:14px;padding:8px 10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;position:relative}
+.sheet-body-row{display:flex;align-items:stretch;gap:6px}
+.sheet-date-col{width:136px;flex:0 0 136px;background:var(--p);border:2px solid #351460;border-radius:12px;padding:7px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;position:relative}
 .sheet-date-col .d-lbl{font-size:12px;opacity:.85}
-.date-trigger-btn{width:100%;border:1.5px solid rgba(255,255,255,.35);border-radius:10px;background:rgba(255,255,255,.14);color:#fff;padding:7px 8px;font-size:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transition:.12s}
+.date-trigger-btn{width:100%;border:1.5px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(255,255,255,.14);color:#fff;padding:6px 6px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transition:.12s}
 .date-trigger-btn:hover{background:rgba(255,255,255,.24);border-color:#fff}
 .hidden-date-picker{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;bottom:0;left:50%}
 
-.sheet-grade-col{width:92px;flex:0 0 92px;background:var(--p);border:2px solid #351460;border-radius:14px;padding:8px 6px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sheet-grade-col{width:88px;flex:0 0 88px;background:var(--p);border:2px solid #351460;border-radius:12px;padding:7px 5px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .sheet-grade-col .g-lbl{font-size:12px;opacity:.85}
-.sheet-grade-col select{background:#fff;color:var(--p);border:1.5px solid var(--line);border-radius:8px;padding:4px 6px;min-height:36px;font-size:13px;font-weight:700;text-align:center}
+.sheet-grade-col select{background:#fff;color:var(--p);border:1.5px solid var(--line);border-radius:8px;padding:4px 5px;min-height:34px;font-size:13px;font-weight:700;text-align:center}
 
 .sheet-parts-stack{display:flex;flex-direction:column;gap:6px}
-.sheet-part-row{display:flex;align-items:stretch;gap:8px}
+.sheet-part-row{display:flex;align-items:stretch;gap:6px}
 
-.topic-pair{width:348px;flex:0 0 348px;display:grid;grid-template-columns:132px 208px;gap:8px}
-.msg-box{min-height:42px;background:var(--pm);border:2px solid var(--p);border-radius:11px;padding:5px 7px;display:flex;align-items:center}
-.cmt-box{min-height:42px;background:var(--pl);border:2px solid var(--pm);border-radius:11px;padding:5px 7px;display:flex;align-items:center}
+.topic-pair{width:336px;flex:0 0 336px;display:grid;grid-template-columns:126px 204px;gap:6px}
+.msg-box{min-height:42px;background:var(--pm);border:2px solid var(--p);border-radius:10px;padding:4px 6px;display:flex;align-items:center}
+.cmt-box{min-height:42px;background:var(--pl);border:2px solid var(--pm);border-radius:10px;padding:4px 6px;display:flex;align-items:center}
 
-.cell-input{width:100%;min-height:32px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:4px 8px;font-size:14px;font-family:inherit}
+.cell-input{width:100%;min-height:32px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:4px 7px;font-size:14px;font-family:inherit}
 .cell-input:focus{outline:2px solid var(--p);border-color:var(--p)}
-.cell-cmt-input{width:100%;min-height:32px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:4px 8px;font-size:14px;font-family:inherit;resize:none;overflow:hidden;line-height:1.3}
+.cell-cmt-input{width:100%;min-height:32px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:4px 7px;font-size:14px;font-family:inherit;resize:none;overflow:hidden;line-height:1.3}
 .cell-cmt-input:focus{outline:2px solid var(--p);border-color:var(--p)}
 
-.part-act-box{background:var(--pll);border:2px solid var(--pm);border-radius:12px;padding:4px 7px;display:inline-flex;align-items:center;gap:5px;align-self:center}
+.part-act-box{background:var(--pll);border:2px solid var(--pm);border-radius:12px;padding:4px 6px;display:inline-flex;align-items:center;gap:5px;align-self:center}
 .p-ico{width:34px;height:34px;border-radius:9px;border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;transition:.12s}
 .p-ico svg{width:17px;height:17px}
 .p-ico.copy{background:#fff;color:var(--p);border-color:var(--pm)}
@@ -102,19 +102,19 @@ main{max-width:1420px;margin:0 auto;padding:12px 16px}
 .p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
 
 /* เส้นและปุ่ม + ด้านล่างเพื่อเพิ่ม Part */
-.part-add-line-wrap{display:flex;align-items:center;gap:8px;margin-top:2px;padding-left:246px}
-.part-guide-line{flex:1;min-width:260px;height:3px;background:var(--p);border-radius:2px}
+.part-add-line-wrap{display:flex;align-items:center;gap:6px;margin-top:2px;padding-left:230px}
+.part-guide-line{flex:1;min-width:320px;height:3px;background:var(--p);border-radius:2px}
 .add-part-circle{width:34px;height:34px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
 .add-part-circle svg{width:18px;height:18px}
 .add-part-circle:hover{background:var(--p)}
 
 /* ปุ่มวันที่ที่ยุบเหลือแค่วันที่หลังกด Save */
 .collapsed-date-list{display:flex;flex-direction:column;gap:6px}
-.saved-date-btn{width:146px;min-height:40px;padding:7px 12px;border-radius:12px;border:2px solid var(--p);background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(75,33,130,.18)}
+.saved-date-btn{width:136px;min-height:40px;padding:7px 10px;border-radius:12px;border:2px solid var(--p);background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(75,33,130,.18)}
 .saved-date-btn:hover{filter:brightness(1.06)}
 
 /* home day button strip + drawer */
-.day-board{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 6px rgba(75,33,130,.07)}
+.day-board{max-width:1360px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 6px rgba(75,33,130,.07)}
 .day-btn-row{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}
 .day-pill{flex:1 0 140px;min-width:140px;min-height:48px;padding:8px 16px;border-radius:12px;border:1.5px solid var(--line);background:var(--pll);color:var(--p);font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:.15s}
 .day-pill:hover{border-color:var(--pm)}
@@ -159,12 +159,12 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 /* จอคอมพิวเตอร์ความสูงมาตรฐาน: จัดสัดส่วนให้พอดีเต็มจอไม่ต้อง scroll แนวตั้ง */
 @media (min-width:992px) and (max-height:820px){
   html,body{font-size:14px}
-  main{padding:8px 16px}
+  main{padding:8px 12px}
   .sheet-toolbar{margin-bottom:6px}
   .sheet-board{gap:4px}
   .shdr{padding:4px 8px;font-size:13px}
-  .sheet-date-col{padding:6px 8px;gap:3px}
-  .date-trigger-btn{padding:5px 6px;font-size:13px}
+  .sheet-date-col{padding:6px 6px;gap:3px}
+  .date-trigger-btn{padding:5px 4px;font-size:13px}
   .sheet-grade-col{padding:6px 5px;gap:3px}
   .sheet-grade-col select{min-height:32px;padding:2px 4px;font-size:12px}
   .sheet-parts-stack{gap:4px}
@@ -174,7 +174,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
   .p-ico{width:30px;height:30px}
   .part-add-line-wrap{margin-top:1px}
   .add-part-circle{width:30px;height:30px}
-  .saved-date-btn{min-height:34px;padding:5px 10px;font-size:13px}
+  .saved-date-btn{min-height:34px;padding:5px 8px;font-size:13px}
 }
 </style>
 </head>
@@ -184,7 +184,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.012';
+var APP_VERSION = 'v. 1.013';
 
 /* ================= ไอคอน ================= */
 var IC = {
