@@ -26,17 +26,16 @@ header h1 .ver{font-weight:400;font-size:12px;color:rgba(255,255,255,.45);margin
 .hbtn{width:48px;height:48px;border:0;border-radius:12px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
 .hbtn:active{background:rgba(255,255,255,.18)}
 
-/* save icon */
-.save{position:relative;width:48px;height:48px;border:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:#fff;opacity:.55;transition:.15s}
-.save svg{width:26px;height:26px}
-.save.dirty{opacity:1;background:#fff;color:var(--p)}
-.save.dirty::after{content:"";position:absolute;top:6px;right:6px;width:11px;height:11px;border-radius:50%;background:#FF7043;border:2px solid #fff}
-.save.saving{opacity:1;background:#fff;color:var(--pm)}
+/* save icon (แผ่นดิสก์) */
+.save{position:relative;width:48px;height:48px;border:0;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--p);transition:.15s}
+.save svg{width:25px;height:25px}
+.save.dirty::after{content:"";position:absolute;top:6px;right:6px;width:10px;height:10px;border-radius:50%;background:#FF7043;border:2px solid #fff}
+.save.saving{color:var(--pm)}
 .save.saving svg{animation:spin 1s linear infinite}
-.modal .save{background:var(--pl);color:var(--p);opacity:1}
+.modal .save{background:var(--pl);color:var(--p)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-main{max-width:1360px;margin:0 auto;padding:18px 16px}
+main{max-width:1420px;margin:0 auto;padding:18px 16px}
 
 /* tabs / buttons */
 .tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;align-items:center}
@@ -52,11 +51,66 @@ main{max-width:1360px;margin:0 auto;padding:18px 16px}
 .btn:active{filter:brightness(.92)}
 
 /* ปุ่ม "เพิ่มช่องบันทึก" กลางจอ */
-.center-action-wrap{min-height:calc(100vh - 140px);display:flex;align-items:center;justify-content:center;padding:24px 12px}
+.center-action-wrap{min-height:calc(100vh - 150px);display:flex;align-items:center;justify-content:center;padding:24px 12px}
 .add-slot-btn{border:2px solid var(--pm);border-radius:16px;background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;padding:16px 28px;min-height:58px;font-size:18px;font-weight:700;display:inline-flex;align-items:center;gap:10px;box-shadow:0 6px 18px rgba(75,33,130,.22);transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
 .add-slot-btn svg{width:22px;height:22px}
 .add-slot-btn:hover{filter:brightness(1.05);box-shadow:0 8px 22px rgba(75,33,130,.28)}
 .add-slot-btn:active{transform:scale(.98)}
+
+/* ฟอร์มบันทึกการเรียนตามโครงสร้างภาพ โทนสีม่วงของธีม */
+.sheet-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.sheet-scroll{overflow-x:auto;padding-bottom:16px}
+.sheet-board{min-width:max-content;display:flex;flex-direction:column;gap:8px}
+
+.sheet-hdr-row{display:flex;align-items:stretch;gap:8px}
+.sheet-hdr-spacer{width:152px;flex:0 0 152px}
+.shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:15px;display:flex;align-items:center;justify-content:center;padding:7px 10px;text-align:center}
+.shdr.grade-h{width:96px;flex:0 0 96px}
+.shdr.topic-h{width:348px;flex:0 0 348px;background:var(--pm)}
+
+.sheet-body-row{display:flex;align-items:stretch;gap:8px}
+.sheet-date-col{width:152px;flex:0 0 152px;background:var(--p);border:2px solid #351460;border-radius:14px;padding:10px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center}
+.sheet-date-col .d-lbl{font-size:12px;opacity:.82}
+.sheet-date-col input[type="date"]{background:#fff;color:var(--text);border:1.5px solid var(--line);border-radius:8px;padding:6px 8px;min-height:38px;font-size:13px}
+.sheet-date-col .d-th{font-size:14px;font-weight:700;background:rgba(255,255,255,.16);padding:4px 8px;border-radius:8px;width:100%}
+
+.sheet-grade-col{width:96px;flex:0 0 96px;background:var(--p);border:2px solid #351460;border-radius:14px;padding:8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.sheet-grade-col .g-lbl{font-size:12px;opacity:.82}
+.sheet-grade-col select{background:#fff;color:var(--p);border:1.5px solid var(--line);border-radius:8px;padding:6px 6px;min-height:38px;font-size:13px;font-weight:700;text-align:center}
+
+.sheet-parts-stack{display:flex;flex-direction:column;gap:8px}
+.sheet-part-row{display:flex;align-items:stretch;gap:8px}
+
+.topic-pair{width:348px;flex:0 0 348px;display:grid;grid-template-columns:132px 208px;gap:8px}
+.msg-box{min-height:48px;background:var(--pm);border:2px solid var(--p);border-radius:11px;padding:6px 8px;display:flex;align-items:center}
+.cmt-box{min-height:48px;background:var(--pl);border:2px solid var(--pm);border-radius:11px;padding:6px 8px;display:flex;align-items:center}
+
+.cell-input{width:100%;min-height:36px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:5px 8px;font-size:14px;font-family:inherit}
+.cell-input:focus{outline:2px solid var(--p);border-color:var(--p)}
+.cell-cmt-input{width:100%;min-height:36px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:5px 8px;font-size:14px;font-family:inherit;resize:none;overflow:hidden;line-height:1.35}
+.cell-cmt-input:focus{outline:2px solid var(--p);border-color:var(--p)}
+
+.part-act-box{background:var(--pll);border:2px solid var(--pm);border-radius:12px;padding:5px 8px;display:inline-flex;align-items:center;gap:6px;align-self:center}
+.p-ico{width:36px;height:36px;border-radius:9px;border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;transition:.12s}
+.p-ico svg{width:18px;height:18px}
+.p-ico.copy{background:#fff;color:var(--p);border-color:var(--pm)}
+.p-ico.copy:hover{background:var(--pl)}
+.p-ico.copy.disabled{opacity:.38;background:#EAE5F2;color:var(--muted);border-color:#C7BBD9;cursor:not-allowed}
+.p-ico.del{background:#FDECEA;color:var(--red);border-color:#F5C6C2}
+.p-ico.del:hover{background:#FADBD8}
+.p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
+
+/* เส้นและปุ่ม + ด้านล่างเพื่อเพิ่ม Part */
+.part-add-line-wrap{display:flex;align-items:center;gap:8px;margin-top:4px;padding-left:256px}
+.part-guide-line{flex:1;min-width:260px;height:3px;background:var(--p);border-radius:2px}
+.add-part-circle{width:36px;height:36px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 36px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
+.add-part-circle svg{width:20px;height:20px}
+.add-part-circle:hover{background:var(--p)}
+
+/* ปุ่มวันที่ที่ยุบเหลือแค่วันที่หลังกด Save */
+.collapsed-date-list{display:flex;flex-direction:column;gap:8px}
+.saved-date-btn{width:152px;min-height:46px;padding:9px 14px;border-radius:12px;border:2px solid var(--p);background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;font-weight:700;font-size:15px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(75,33,130,.18)}
+.saved-date-btn:hover{filter:brightness(1.06)}
 
 /* home day button strip + drawer */
 .day-board{background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 6px rgba(75,33,130,.07)}
@@ -71,7 +125,7 @@ main{max-width:1360px;margin:0 auto;padding:18px 16px}
 .day-drawer-title{font-weight:700;font-size:18px;color:var(--p)}
 .drawer-close{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--p);font-weight:700;display:inline-flex;align-items:center;justify-content:center}
 
-/* cards (ทั้งกล่องเป็นปุ่มกดเข้าการบันทึก) */
+/* cards */
 .grid{display:grid;grid-template-columns:1fr;gap:12px}
 .card{background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 1px 3px rgba(75,33,130,.06);transition:transform .12s ease,border-color .12s ease,background-color .12s ease}
 .card:hover{border-color:var(--pm);background:var(--pll)}
@@ -108,21 +162,25 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.010';
+var APP_VERSION = 'v. 1.011';
 
 /* ================= ไอคอน ================= */
 var IC = {
-  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l4 4v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"/><path d="M7 3v5h8V3M7 21v-7h10v7"/></svg>',
+  save:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3h11l4 4v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M8 3v6h7V3M8 21v-7h8v7"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
   refresh:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4v7h-7"/></svg>',
   plus:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>',
-  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>'
+  box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
 };
 
 /* ================= ค่าคงที่ ================= */
 var DAYS = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'];
+var TH_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+var GRADES = ['Pre grade','Pre grade 13','13','12','11','10','9','8','7','6','5','4','3'];
+var TOPICS = [['scale','Scale'],['exercise','Exercise'],['repertoire','Repertoire']];
 
 /* ================= ตัวเชื่อมข้อมูล Google Apps Script Web App ================= */
 var API_URL = 'https://script.google.com/macros/s/AKfycbwSSiEyX9idjlncnJ9x5AD8aEMP5hBCoThTaVRrMEuBXLgHXUQJiz7U3-uJn0kgx7a8/exec';
@@ -170,11 +228,25 @@ var S = {
   tab:'active',
   activeDay:{ active:'', archived:'' },
   students:{ active:[], archived:[] },
-  student:null
+  student:null,
+  recordForm:null,     /* ฟอร์มที่กำลังเปิดเพิ่มช่องบันทึก */
+  savedRecords:[]      /* รายการบันทึกที่กด Save แล้ว (ยุบเหลือแค่วันที่) */
 };
 var $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
+
+function fmtDate(s){
+  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
+  if(!m) return s||'-';
+  var dayNum = +m[3];
+  var monIdx = +m[2] - 1;
+  var beYear = +m[1] + 543;
+  var monLabel = TH_MONTHS_SHORT[monIdx] || m[2];
+  return dayNum + ' ' + monLabel + ' ' + beYear;
+}
+
 function timeLabel(st){ return st.time ? st.time + ' น.' : ''; }
 function scheduleFull(st){ return (st.day||'-') + (st.time ? ' ' + st.time + ' น.' : ''); }
 
@@ -204,7 +276,6 @@ function busy(on){
 function modal(html){ $layer.innerHTML='<div class="ov" id="ov"><div class="modal">'+html+'</div></div>'; }
 function closeModal(){ $layer.innerHTML=''; }
 
-/* กล่องยืนยัน 2 ปุ่ม (ซ้าย / ขวา) */
 function confirmBox(msg, okLabel, danger, cancelLabel, cancelFirst){
   return new Promise(function(resolve){
     var btnCancel = '<button class="btn light" data-act="cfm-no">'+esc(cancelLabel||'ยกเลิก')+'</button>';
@@ -218,6 +289,64 @@ function confirmBox(msg, okLabel, danger, cancelLabel, cancelFirst){
       else if(a.dataset.act==='cfm-no'){ $layer.onclick=null; closeModal(); resolve(false); }
     };
   });
+}
+
+/* ================= โครงสร้างฟอร์มการบันทึก ================= */
+function blankPartItem(){
+  return {
+    scale: { text:'', comment:'' },
+    exercise: { text:'', comment:'' },
+    repertoire: { text:'', comment:'' },
+    textCleared: false
+  };
+}
+function clonePartItem(p){
+  return {
+    scale: { text: p.scale.text || '', comment: p.scale.comment || '' },
+    exercise: { text: p.exercise.text || '', comment: p.exercise.comment || '' },
+    repertoire: { text: p.repertoire.text || '', comment: p.repertoire.comment || '' },
+    textCleared: false
+  };
+}
+function hasAnyTextInPart(p){
+  return [p.scale, p.exercise, p.repertoire].some(function(sec){
+    return String(sec.text || '').trim() !== '' || String(sec.comment || '').trim() !== '';
+  });
+}
+function createNewRecordForm(){
+  return {
+    date: today(),
+    grade: '13',
+    parts: [blankPartItem()]
+  };
+}
+function cloneRecordForm(rec){
+  return {
+    date: rec.date,
+    grade: rec.grade,
+    parts: (rec.parts || [blankPartItem()]).map(clonePartItem)
+  };
+}
+
+function openRecordSlot(){
+  S.recordForm = createNewRecordForm();
+  render();
+}
+
+function saveCurrentRecordForm(){
+  if(!S.recordForm) return;
+  S.savedRecords.push(cloneRecordForm(S.recordForm));
+  S.recordForm = null;
+  render();
+  toast('บันทึกแล้ว ยุบเหลือแค่วันที่');
+}
+
+function reopenSavedRecord(idx){
+  var item = S.savedRecords[idx];
+  if(!item) return;
+  S.savedRecords.splice(idx, 1);
+  S.recordForm = cloneRecordForm(item);
+  render();
 }
 
 /* ================= การดึงข้อมูล ================= */
@@ -260,6 +389,14 @@ function openDay(day){ S.activeDay[S.tab] = day; }
 function render(){
   if(S.view==='student' && S.student) renderStudent();
   else renderHome();
+  autosize();
+}
+
+function autosize(){
+  document.querySelectorAll('textarea.cell-cmt-input').forEach(function(t){
+    t.style.height='auto';
+    t.style.height=Math.max(36, t.scrollHeight+2)+'px';
+  });
 }
 
 function renderStudentCard(s){
@@ -309,15 +446,108 @@ function renderHome(){
   $app.innerHTML=html+'</main>';
 }
 
+function renderRecordForm(rec){
+  var canCopyPart = rec.parts.length >= 2;
+  var html = '<div class="sheet-toolbar">'+
+    '<button type="button" class="btn light sm" data-act="cancel-record-form">ยกเลิก</button>'+
+    '<span class="sp"></span>'+
+    '<button type="button" class="save dirty" data-act="save-record-form" title="บันทึก" aria-label="บันทึก">'+IC.save+'</button>'+
+  '</div>';
+
+  html += '<div class="sheet-scroll"><div class="sheet-board">';
+
+  /* แถวหัวข้อด้านบน */
+  html += '<div class="sheet-hdr-row">'+
+    '<div class="sheet-hdr-spacer"></div>'+
+    '<div class="shdr grade-h">เกรด</div>'+
+    '<div class="shdr topic-h">Scale</div>'+
+    '<div class="shdr topic-h">Exercise</div>'+
+    '<div class="shdr topic-h">Repertoire</div>'+
+  '</div>';
+
+  /* แถวหลักของฟอร์ม: วันที่ | เกรด | รายการ Part */
+  html += '<div class="sheet-body-row">';
+
+  html += '<div class="sheet-date-col">'+
+    '<span class="d-lbl">วันที่</span>'+
+    '<input type="date" data-rec="date" value="'+esc(rec.date)+'">'+
+    '<span class="d-th">'+esc(fmtDate(rec.date))+'</span>'+
+  '</div>';
+
+  html += '<div class="sheet-grade-col">'+
+    '<span class="g-lbl">เกรด</span>'+
+    '<select data-rec="grade">'+
+      GRADES.map(function(g){ return '<option'+(g===rec.grade?' selected':'')+'>'+g+'</option>'; }).join('')+
+    '</select>'+
+  '</div>';
+
+  html += '<div class="sheet-parts-stack">';
+  rec.parts.forEach(function(part, pIdx){
+    var isSecondOrLater = pIdx >= 1;
+    var showNextStepIsPart = isSecondOrLater && !hasAnyTextInPart(part) && part.textCleared;
+
+    html += '<div class="sheet-part-row">';
+    TOPICS.forEach(function(t){
+      var key = t[0];
+      var sec = part[key];
+      html += '<div class="topic-pair">'+
+        '<div class="msg-box"><input type="text" class="cell-input" placeholder="ข้อความ" value="'+esc(sec.text)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="text"></div>'+
+        '<div class="cmt-box"><textarea rows="1" class="cell-cmt-input" placeholder="คอมเม้นท์" data-p="'+pIdx+'" data-t="'+key+'" data-f="comment">'+esc(sec.comment)+'</textarea></div>'+
+      '</div>';
+    });
+
+    /* กล่องปุ่มคัดลอกและถังขยะท้ายแถว Part */
+    html += '<div class="part-act-box">'+
+      '<button type="button" class="p-ico copy'+(canCopyPart?'':' disabled')+'" data-act="copy-part" data-p="'+pIdx+'" '+
+        (canCopyPart?'title="คัดลอก Part นี้" aria-label="คัดลอก Part นี้"':'disabled title="ใช้ได้เมื่อมี Part ใหม่ (Part ที่ 2 ขึ้นไป)" aria-label="คัดลอกใช้งานได้เมื่อมี Part ใหม่"')+'>'+
+        IC.copy+
+      '</button>'+
+      '<button type="button" class="p-ico del" data-act="del-part-or-text" data-p="'+pIdx+'" title="'+(showNextStepIsPart?'กดอีกครั้งเพื่อลบพาร์ท':'ลบข้อความในช่องนี้')+'" aria-label="ลบ">'+
+        IC.trash+
+      '</button>'+
+      (showNextStepIsPart ? '<span class="p-step-tag">ลบพาร์ท</span>' : '')+
+    '</div>';
+
+    html += '</div>';
+  });
+  html += '</div>'; /* end sheet-parts-stack */
+
+  html += '</div>'; /* end sheet-body-row */
+
+  /* เส้นแนวนอนและปุ่ม + ด้านล่างเพื่อเพิ่ม Part */
+  html += '<div class="part-add-line-wrap">'+
+    '<div class="part-guide-line"></div>'+
+    '<button type="button" class="add-part-circle" data-act="add-part-slot" title="เพิ่ม Part" aria-label="เพิ่ม Part">'+IC.plus+'</button>'+
+  '</div>';
+
+  html += '</div></div>';
+  return html;
+}
+
 function renderStudent(){
   var st=S.student;
   var html='<header>'+
     '<button class="hbtn" data-act="back-home" aria-label="กลับ">'+IC.back+'</button>'+
     '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+'</small><span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
-  '</header>'+
-  '<main><div class="center-action-wrap">'+
-    '<button type="button" class="add-slot-btn" data-act="add-record-slot">'+IC.plus+'เพิ่มช่องบันทึก</button>'+
-  '</div></main>';
+  '</header><main>';
+
+  if(S.savedRecords.length){
+    html += '<div class="collapsed-date-list" style="margin-bottom:16px">'+
+      S.savedRecords.map(function(item, idx){
+        return '<button type="button" class="saved-date-btn" data-act="reopen-saved-record" data-idx="'+idx+'" title="กดเพื่อเปิดดู/แก้ไข">'+esc(fmtDate(item.date))+'</button>';
+      }).join('')+
+    '</div>';
+  }
+
+  if(S.recordForm){
+    html += renderRecordForm(S.recordForm);
+  } else {
+    html += '<div class="center-action-wrap">'+
+      '<button type="button" class="add-slot-btn" data-act="add-record-slot">'+IC.plus+'เพิ่มช่องบันทึก</button>'+
+    '</div>';
+  }
+
+  html += '</main>';
   $app.innerHTML=html;
 }
 
@@ -327,12 +557,16 @@ function openStudent(id){
   if(!st) return;
   S.student=st;
   S.view='student';
+  S.recordForm=null;
+  S.savedRecords=[];
   render();
 }
 
 function goHome(){
   S.view='home';
   S.student=null;
+  S.recordForm=null;
+  S.savedRecords=[];
   render();
 }
 
@@ -394,6 +628,35 @@ function studentForm(st){
 }
 
 /* ================= เหตุการณ์ ================= */
+document.addEventListener('input',function(e){
+  var el=e.target;
+  if(!S.recordForm) return;
+  if(el.dataset && el.dataset.rec==='date'){
+    S.recordForm.date = el.value;
+    var badge = document.querySelector('.sheet-date-col .d-th');
+    if(badge) badge.textContent = fmtDate(S.recordForm.date);
+    return;
+  }
+  if(el.dataset && el.dataset.p !== undefined && el.dataset.t && el.dataset.f){
+    var part = S.recordForm.parts[+el.dataset.p];
+    if(part && part[el.dataset.t]){
+      part[el.dataset.t][el.dataset.f] = el.value;
+      if(hasAnyTextInPart(part)) part.textCleared = false;
+      if(el.dataset.f === 'comment'){
+        el.style.height = 'auto';
+        el.style.height = Math.max(36, el.scrollHeight+2) + 'px';
+      }
+    }
+  }
+});
+
+document.addEventListener('change',function(e){
+  var el=e.target;
+  if(S.recordForm && el.dataset && el.dataset.rec==='grade'){
+    S.recordForm.grade = el.value;
+  }
+});
+
 document.addEventListener('click',function(e){
   var a=e.target.closest('[data-act]'); if(!a || a.closest('#layer')) return;
   var act=a.dataset.act, d=a.dataset;
@@ -416,8 +679,53 @@ document.addEventListener('click',function(e){
       }); break;
     case 'open-student': openStudent(d.id); break;
     case 'back-home': goHome(); break;
-    case 'add-record-slot':
-      /* ยังไม่มี action อะไรตามที่กำหนด */
+    case 'add-record-slot': openRecordSlot(); break;
+    case 'cancel-record-form': S.recordForm = null; render(); break;
+    case 'save-record-form': saveCurrentRecordForm(); break;
+    case 'reopen-saved-record': reopenSavedRecord(+d.idx); break;
+    case 'add-part-slot':
+      if(!S.recordForm) return;
+      S.recordForm.parts.push(blankPartItem());
+      render();
+      break;
+    case 'copy-part':
+      if(!S.recordForm || S.recordForm.parts.length < 2) return;
+      var pIdxCopy = +d.p;
+      var srcPart = S.recordForm.parts[pIdxCopy];
+      if(!srcPart) return;
+      S.recordForm.parts.splice(pIdxCopy + 1, 0, clonePartItem(srcPart));
+      render();
+      toast('คัดลอก Part แล้ว');
+      break;
+    case 'del-part-or-text':
+      if(!S.recordForm) return;
+      var pIdxDel = +d.p;
+      var targetPart = S.recordForm.parts[pIdxDel];
+      if(!targetPart) return;
+      var isPart2OrMore = pIdxDel >= 1;
+
+      if(hasAnyTextInPart(targetPart)){
+        targetPart.scale = { text:'', comment:'' };
+        targetPart.exercise = { text:'', comment:'' };
+        targetPart.repertoire = { text:'', comment:'' };
+        targetPart.textCleared = true;
+        render();
+        toast(isPart2OrMore ? 'ลบข้อความในช่องแล้ว กดถังขยะอีกครั้งเพื่อลบพาร์ท' : 'ลบการบันทึกในช่องนี้แล้ว');
+      } else if(isPart2OrMore && targetPart.textCleared){
+        S.recordForm.parts.splice(pIdxDel, 1);
+        render();
+        toast('ลบพาร์ทเรียบร้อยแล้ว');
+      } else if(isPart2OrMore){
+        targetPart.textCleared = true;
+        render();
+        toast('กดถังขยะอีกครั้งเพื่อลบพาร์ท');
+      } else {
+        targetPart.scale = { text:'', comment:'' };
+        targetPart.exercise = { text:'', comment:'' };
+        targetPart.repertoire = { text:'', comment:'' };
+        render();
+        toast('ลบการบันทึกในช่องนี้แล้ว');
+      }
       break;
   }
 });
