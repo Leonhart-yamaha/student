@@ -88,6 +88,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .grade-hidden-select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:15px}
 
 .sheet-solfege-col{width:280px;flex:0 0 280px;min-height:76px;background:#EFE8FA;border:2px solid #5E3A96;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:stretch}
+.sheet-solfege-spacer{width:280px;flex:0 0 280px;min-height:76px}
 .solfege-inner-pair{flex:1;height:100%;display:flex;align-items:stretch;gap:6px}
 .solfege-msg-box{flex:0 0 calc(34% - 3px);width:calc(34% - 3px);min-height:60px;background:#5E3A96;border:1.5px solid var(--p);border-radius:8px;padding:4px;display:flex;align-items:stretch}
 .solfege-cmt-box{flex:0 0 calc(66% - 3px);width:calc(66% - 3px);min-height:60px;background:#fff;border:1.5px solid var(--pm);border-radius:8px;padding:4px;display:flex;align-items:stretch}
@@ -121,7 +122,8 @@ main{width:100%;margin:0;padding:12px 16px}
 .p-ico.close-ico:hover{background:#FADBD8}
 .p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
 
-.part-add-line-wrap{display:flex;align-items:center;gap:6px;margin-top:2px;padding-left:230px}
+.part-add-line-wrap{display:flex;align-items:center;gap:6px;margin-top:2px;padding-left:238px}
+.part-add-line-wrap.has-solfege{padding-left:524px}
 .part-guide-line{flex:1;min-width:320px;height:3px;background:var(--p);border-radius:2px}
 .add-part-circle{width:34px;height:34px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
 .add-part-circle svg{width:18px;height:18px}
@@ -185,7 +187,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
   .sheet-toolbar{margin-bottom:6px}
   .sheet-board{gap:4px}
   .shdr{padding:4px 8px;font-size:13px}
-  .sheet-date-col,.sheet-grade-col,.sheet-solfege-col,.msg-box,.cmt-box{min-height:68px}
+  .sheet-date-col,.sheet-grade-col,.sheet-solfege-col,.sheet-solfege-spacer,.msg-box,.cmt-box{min-height:68px}
   .sheet-date-col{padding:6px 6px;gap:3px}
   .date-trigger-btn{padding:5px 4px;font-size:13px}
   .sheet-grade-col{padding:6px 5px;gap:3px}
@@ -207,7 +209,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.025';
+var APP_VERSION = 'v. 1.026';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -764,6 +766,7 @@ function renderRecordHeaderRow(showSolfege){
 function renderEditableRecordCard(rec, opts){
   var isNew = Boolean(opts && opts.isNew);
   var recKey = String(opts && opts.recKey || '');
+  var panelHasSolfege = Boolean(opts && opts.panelHasSolfege);
   var pickerId = isNew ? 'rec-date-picker-new' : ('rec-date-picker-' + recKey);
   var canCopyPart = rec.parts.length >= 2;
   var gradeNorm = normalizeGradeValue(rec.grade);
@@ -802,6 +805,8 @@ function renderEditableRecordCard(rec, opts){
         '<div class="solfege-cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-solfege="comment">'+esc(solf.comment)+'</textarea></div>'+
       '</div>'+
     '</div>';
+  } else if(panelHasSolfege){
+    html += '<div class="sheet-solfege-spacer" aria-hidden="true"></div>';
   }
 
   html += '<div class="sheet-parts-stack">';
@@ -836,7 +841,7 @@ function renderEditableRecordCard(rec, opts){
 
   html += '</div>';
 
-  html += '<div class="part-add-line-wrap">'+
+  html += '<div class="part-add-line-wrap'+(panelHasSolfege?' has-solfege':'')+'">'+
     '<div class="part-guide-line"></div>'+
     '<button type="button" class="add-part-circle" data-act="add-part-slot" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" title="เพิ่ม Part" aria-label="เพิ่ม Part">'+IC.plus+'</button>'+
   '</div>';
@@ -846,7 +851,7 @@ function renderEditableRecordCard(rec, opts){
 }
 
 /* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่ม แก้ไข -> Copy -> ลบ -> ปิด */
-function renderReadOnlyRecordCard(rec, recKey){
+function renderReadOnlyRecordCard(rec, recKey, panelHasSolfege){
   var gradeNorm = normalizeGradeValue(rec.grade);
   var hasSolfege = isSolfegeGrade(gradeNorm);
   var solf = rec.solfege || { text:'', comment:'' };
@@ -872,6 +877,8 @@ function renderReadOnlyRecordCard(rec, recKey){
         '<div class="solfege-cmt-box"><div class="view-box'+(sCmt.trim()?'':' empty-txt')+'">'+(sCmt.trim()?esc(sCmt):'-')+'</div></div>'+
       '</div>'+
     '</div>';
+  } else if(panelHasSolfege){
+    html += '<div class="sheet-solfege-spacer" aria-hidden="true"></div>';
   }
 
   html += '<div class="sheet-parts-stack">';
@@ -944,14 +951,14 @@ function renderStudent(){
     openedRecords.forEach(function(entry){
       var isEditing = Boolean(S.editingKeys[entry.key]);
       if(isEditing){
-        html += renderEditableRecordCard(entry.rec, { isNew: false, recKey: entry.key });
+        html += renderEditableRecordCard(entry.rec, { isNew: false, recKey: entry.key, panelHasSolfege: anySolfege });
       } else {
-        html += renderReadOnlyRecordCard(entry.rec, entry.key);
+        html += renderReadOnlyRecordCard(entry.rec, entry.key, anySolfege);
       }
     });
 
     if(S.newRecordForm){
-      html += renderEditableRecordCard(S.newRecordForm, { isNew: true, recKey: '' });
+      html += renderEditableRecordCard(S.newRecordForm, { isNew: true, recKey: '', panelHasSolfege: anySolfege });
     }
     html += '</div></div>';
   }
