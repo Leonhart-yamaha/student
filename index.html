@@ -182,7 +182,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.017';
+var APP_VERSION = 'v. 1.018';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -265,6 +265,18 @@ function fmtDate(s){
   var beYear = +m[1] + 543;
   var monLabel = TH_MONTHS_SHORT[monIdx] || m[2];
   return dayNum + ' ' + monLabel + ' ' + beYear;
+}
+
+function compareLessonAsc(a, b){
+  var da = String(a.date || '');
+  var db = String(b.date || '');
+  if (da < db) return -1;
+  if (da > db) return 1;
+  var ia = String(a.id || '');
+  var ib = String(b.id || '');
+  if (ia < ib) return -1;
+  if (ia > ib) return 1;
+  return 0;
 }
 
 function timeLabel(st){ return st.time ? st.time + ' น.' : ''; }
@@ -413,7 +425,8 @@ function saveCurrentRecordForm(){
     var savedId = (res && res.id) || S.recordForm.id || '';
     var entry = cloneRecordForm(S.recordForm);
     entry.id = savedId;
-    S.savedRecords.unshift(entry);
+    S.savedRecords.push(entry);
+    S.savedRecords.sort(compareLessonAsc);
     S.recordForm = null;
     render();
     toast('บันทึกลงชีตเรียบร้อยแล้ว');
@@ -469,7 +482,7 @@ function loadStudentLessons(studentId){
   return api('getLessons', studentId).then(function(list){
     S.savedRecords = (list || []).map(function(l){
       return { id: String(l.id), date: String(l.date), grade: String(l.grade), parts: [blankPartItem()] };
-    });
+    }).sort(compareLessonAsc);
   }).catch(function(){
     S.savedRecords = [];
   });
