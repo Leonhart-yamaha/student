@@ -90,9 +90,9 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-parts-stack{flex:1;display:flex;flex-direction:column;gap:8px}
 .sheet-part-row{display:flex;align-items:stretch;gap:6px}
 
-.topic-col{width:370px;flex:0 0 370px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;position:relative;padding-bottom:8px}
-.topic-sub-stack{flex:1;display:flex;flex-direction:column;gap:6px}
-.topic-pair{flex:1;width:100%;display:flex;align-items:stretch;gap:6px}
+.topic-col{width:370px;flex:0 0 370px;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;gap:6px;position:relative;padding-bottom:8px}
+.topic-sub-stack{display:flex;flex-direction:column;gap:6px}
+.topic-pair{width:100%;display:flex;align-items:stretch;gap:6px;position:relative}
 .msg-box{flex:0 0 98px;width:98px;min-height:72px;background:var(--pm);border:2px solid var(--p);border-radius:10px;padding:5px;display:flex;align-items:stretch}
 .cmt-box{flex:1;min-width:0;min-height:72px;background:var(--pl);border:2px solid var(--pm);border-radius:10px;padding:5px;display:flex;align-items:stretch}
 
@@ -119,6 +119,32 @@ main{width:100%;margin:0;padding:12px 16px}
 .sub-add-circle svg{width:12px;height:12px}
 .sub-add-circle:hover{background:var(--p);color:#fff}
 .sub-add-circle:active{transform:translateX(-50%) scale(.92)}
+
+/* ปุ่มวงกลม - ลบหัวข้อย่อยที่เพิ่มใหม่ */
+.sub-del-circle{
+  position:absolute;
+  left:104px;
+  top:-8px;
+  transform:translateX(-50%);
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  border:1.5px solid var(--red);
+  background:#fff;
+  color:var(--red);
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  z-index:4;
+  font-size:13px;
+  font-weight:700;
+  line-height:1;
+  box-shadow:0 1px 4px rgba(198,40,40,.22);
+  transition:.12s ease;
+}
+.sub-del-circle:hover{background:var(--red);color:#fff}
+.sub-del-circle:active{transform:translateX(-50%) scale(.92)}
 
 .cell-input{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:13px;font-family:inherit;text-align:left;resize:none;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
 .cell-input:focus{outline:2px solid var(--p);border-color:var(--p)}
@@ -231,7 +257,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.037';
+var APP_VERSION = 'v. 1.038';
 
 /* ================= โลโก้ YAMAHA สำหรับหน้า Loading ================= */
 var YAMAHA_LOGO_URL = './YAMAHA.png';
@@ -588,6 +614,10 @@ function syncColumnOverflowWidths(){
         if(subBtn){
           subBtn.style.left = (maxFitMsg + 3) + 'px';
         }
+        var delBtns = col.querySelectorAll('.sub-del-circle');
+        delBtns.forEach(function(db){
+          db.style.left = (maxFitMsg + 3) + 'px';
+        });
       });
     });
 
@@ -1094,6 +1124,9 @@ function renderEditableRecordCard(rec, opts){
       html += '<div class="topic-col" data-topic="'+key+'"><div class="topic-sub-stack">';
       entries.forEach(function(sec, sIdx){
         html += '<div class="topic-pair">'+
+          (allowSubPlus && sIdx >= 1
+            ? '<button type="button" class="sub-del-circle" data-act="del-sub-entry" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-s="'+sIdx+'" title="ลบหัวข้อย่อยนี้" aria-label="ลบหัวข้อย่อยนี้">−</button>'
+            : '')+
           '<div class="msg-box"><textarea rows="2" class="cell-input" placeholder="ข้อความ" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-s="'+sIdx+'" data-f="text">'+esc(sec.text)+'</textarea></div>'+
           '<div class="cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-s="'+sIdx+'" data-f="comment">'+esc(sec.comment)+'</textarea></div>'+
         '</div>';
@@ -1497,6 +1530,18 @@ document.addEventListener('click',function(e){
       subPart[subTopicKey].push(blankSubEntry());
       subPart.textCleared = false;
       render();
+      break;
+    case 'del-sub-entry':
+      var delSubRec = resolveTargetRecord(d.scope, d.key);
+      if(!delSubRec) return;
+      var delSubPart = delSubRec.parts[+d.p];
+      var delSubTopicKey = d.t;
+      var delSubIdx = +d.s;
+      if(!delSubPart || !Array.isArray(delSubPart[delSubTopicKey])) return;
+      if(delSubIdx >= 1 && delSubIdx < delSubPart[delSubTopicKey].length){
+        delSubPart[delSubTopicKey].splice(delSubIdx, 1);
+        render();
+      }
       break;
     case 'add-part-slot':
       var addRec = resolveTargetRecord(d.scope, d.key);
