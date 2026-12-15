@@ -59,7 +59,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .add-slot-btn:active{transform:scale(.98)}
 
 /* ฟอร์มบันทึกการเรียน */
-.sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
+.sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px;position:relative}
 
 .sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
 .sheet-hdr-spacer{width:112px;flex:0 0 112px}
@@ -116,9 +116,8 @@ main{width:100%;margin:0;padding:12px 16px}
 .p-ico.close-ico:hover{background:#FADBD8}
 .p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
 
-/* เส้นชี้ปุ่ม + วางยาวตั้งแต่ใต้เกรดไปจนสุดขอบขวาของ Repertoire พอดี */
-.part-add-line-wrap{display:flex;align-items:center;gap:0;margin-top:2px;margin-left:112px;width:1228px}
-.part-add-line-wrap.has-solfege{margin-left:378px;width:1494px}
+/* เส้นชี้ปุ่ม + ปรับตำแหน่งและความยาวอัตโนมัติให้จบตรงขอบขวาของ Repertoire */
+.part-add-line-wrap{display:flex;align-items:center;gap:0;margin-top:2px;position:relative;height:32px}
 .part-guide-line{flex:1;height:3px;background:var(--p);border-radius:2px}
 .add-part-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;margin-left:6px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
 .add-part-circle svg{width:17px;height:17px}
@@ -206,7 +205,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.035';
+var APP_VERSION = 'v. 1.036';
 
 /* ================= โลโก้ YAMAHA สำหรับหน้า Loading ================= */
 var YAMAHA_LOGO_URL = './YAMAHA.png';
@@ -378,6 +377,47 @@ function syncTextareaVerticalCenter(el){
   el.style.paddingRight = sidePad + 'px';
 }
 
+function measureTextBoxFit(val, padExtra){
+  var s = document.createElement('span');
+  s.style.position = 'fixed';
+  s.style.visibility = 'hidden';
+  s.style.whiteSpace = 'pre';
+  s.style.fontFamily = "'Noto Sans Thai',system-ui,sans-serif";
+  s.style.fontSize = '13px';
+  s.textContent = String(val || '');
+  document.body.appendChild(s);
+  var w = Math.ceil(s.getBoundingClientRect().width) + (padExtra || 24);
+  s.remove();
+  return w;
+}
+
+function syncPartLineToRepertoire(card){
+  if(!card) return;
+  var board = card.querySelector('.sheet-board');
+  var lineWrap = card.querySelector('.part-add-line-wrap');
+  var addBtn = lineWrap && lineWrap.querySelector('.add-part-circle');
+  if(!board || !lineWrap) return;
+
+  var gradeCol = card.querySelector('.sheet-grade-col');
+  var lastRow = card.querySelector('.sheet-part-row:last-child');
+  var lastPair = lastRow && lastRow.querySelector('.topic-pair:last-child');
+  if(!gradeCol || !lastPair) return;
+
+  var boardRect = board.getBoundingClientRect();
+  var gradeRect = gradeCol.getBoundingClientRect();
+  var repRect = lastPair.getBoundingClientRect();
+  if(!boardRect.width || !gradeRect.width || !repRect.width) return;
+
+  var leftOffset = Math.max(0, Math.round(gradeRect.left - boardRect.left));
+  var repRightOffset = Math.max(leftOffset + 40, Math.round(repRect.right - boardRect.left));
+  var btnW = addBtn ? addBtn.offsetWidth : 32;
+  var btnGap = addBtn ? 6 : 0;
+  var totalWrapWidth = Math.max(40, repRightOffset - leftOffset + btnGap + btnW);
+
+  lineWrap.style.marginLeft = leftOffset + 'px';
+  lineWrap.style.width = totalWrapWidth + 'px';
+}
+
 function syncColumnOverflowWidths(){
   var stack = document.querySelector('.opened-records-stack');
   if(!stack) return;
@@ -476,11 +516,6 @@ function syncColumnOverflowWidths(){
     }
   }
 
-  var totalTopicsW = finalTopicW[0] + finalTopicW[1] + finalTopicW[2] + 12;
-  var solfegePartW = hasSolfCol ? (finalSolfegeW + 6) : 0;
-  var lineWrapW = 1110 + solfegePartW + totalTopicsW;
-  var lineWrapMarginLeft = hasSolfCol ? (378 + maxExtraSolfege) : 112;
-
   cards.forEach(function(card){
     var solfCol = card.querySelector('.sheet-solfege-col');
     var solfSpc = card.querySelector('.sheet-solfege-spacer');
@@ -500,7 +535,6 @@ function syncColumnOverflowWidths(){
       solfSpc.style.flexBasis = finalSolfegeW + 'px';
     }
 
-    var pairs = card.querySelectorAll('.sheet-part-row .topic-pair');
     var pCols = card.querySelectorAll('.sheet-part-row');
     pCols.forEach(function(row){
       var rPairs = row.querySelectorAll('.topic-pair');
@@ -517,28 +551,9 @@ function syncColumnOverflowWidths(){
         }
       });
     });
-    void pairs;
 
-    var lineWrap = card.querySelector('.part-add-line-wrap');
-    if(lineWrap){
-      lineWrap.style.marginLeft = lineWrapMarginLeft + 'px';
-      lineWrap.style.width = lineWrapW + 'px';
-    }
+    syncPartLineToRepertoire(card);
   });
-}
-
-function measureTextBoxFit(val, padExtra){
-  var s = document.createElement('span');
-  s.style.position = 'fixed';
-  s.style.visibility = 'hidden';
-  s.style.whiteSpace = 'pre';
-  s.style.fontFamily = "'Noto Sans Thai',system-ui,sans-serif";
-  s.style.fontSize = '13px';
-  s.textContent = String(val || '');
-  document.body.appendChild(s);
-  var w = Math.ceil(s.getBoundingClientRect().width) + (padExtra || 24);
-  s.remove();
-  return w;
 }
 
 function syncAllCommentCenters(){
