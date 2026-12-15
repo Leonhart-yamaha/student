@@ -62,7 +62,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-scroll{overflow-x:auto;padding-bottom:6px}
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
 
-.sheet-hdr-row{display:flex;align-items:stretch;gap:6px}
+.sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
 .sheet-hdr-spacer{width:136px;flex:0 0 136px}
 .shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 8px;text-align:center}
 .shdr.grade-h{width:88px;flex:0 0 88px}
@@ -121,7 +121,8 @@ main{width:100%;margin:0;padding:12px 16px}
 .saved-date-btn:hover{filter:brightness(1.06)}
 .saved-date-btn.is-open{background:#fff;color:var(--p);border-color:var(--pm);box-shadow:0 0 0 2px var(--pl)}
 
-.opened-records-stack{display:flex;flex-direction:column;gap:14px}
+.shared-sheet-panel{overflow-x:auto;padding-bottom:8px}
+.opened-records-stack{display:flex;flex-direction:column;gap:12px;width:max-content}
 .opened-record-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(75,33,130,.06)}
 
 /* home day button strip + drawer */
@@ -195,7 +196,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.021';
+var APP_VERSION = 'v. 1.022';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -649,20 +650,19 @@ function renderRecordHeaderRow(){
 }
 
 /* ฟอร์มสำหรับสร้างคาบเรียนใหม่ หรือแก้ไขคาบเรียนที่บันทึกแล้ว */
-function renderEditableRecordBlock(rec, opts){
+function renderEditableRecordCard(rec, opts){
   var isNew = Boolean(opts && opts.isNew);
   var recKey = String(opts && opts.recKey || '');
   var pickerId = isNew ? 'rec-date-picker-new' : ('rec-date-picker-' + recKey);
   var canCopyPart = rec.parts.length >= 2;
 
-  var html = '<div class="sheet-toolbar">'+
+  var html = '<div class="opened-record-card">';
+  html += '<div class="sheet-toolbar">'+
     '<button type="button" class="save dirty" data-act="'+(isNew?'save-new-record':'save-edited-record')+'" '+(isNew?'':'data-key="'+esc(recKey)+'"')+' title="บันทึก" aria-label="บันทึก">'+IC.save+'</button>'+
     (!isNew ? '<button type="button" class="btn light sm" data-act="cancel-edit-record" data-key="'+esc(recKey)+'">ยกเลิกแก้ไข</button>' : '')+
   '</div>';
 
-  html += '<div class="sheet-scroll"><div class="sheet-board">';
-  html += renderRecordHeaderRow();
-
+  html += '<div class="sheet-board">';
   html += '<div class="sheet-body-row">';
 
   html += '<div class="sheet-date-col">'+
@@ -719,11 +719,9 @@ function renderEditableRecordBlock(rec, opts){
   return html;
 }
 
-/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: แสดงหัวข้อกำกับวันที่เปิดดู + กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่มดินสอและกากบาท */
-function renderReadOnlyRecordBlock(rec, recKey){
-  var html = '<div class="sheet-scroll"><div class="sheet-board">';
-  html += renderRecordHeaderRow();
-  html += '<div class="sheet-body-row">';
+/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่มดินสอและกากบาท */
+function renderReadOnlyRecordCard(rec, recKey){
+  var html = '<div class="opened-record-card"><div class="sheet-board"><div class="sheet-body-row">';
 
   html += '<div class="sheet-date-col">'+
     '<span class="d-lbl">วันที่</span>'+
@@ -782,7 +780,7 @@ function renderStudent(){
     '</div>';
   }
 
-  /* แสดงข้อมูลวันที่เปิดอยู่พร้อมกันหลายวันใต้หัวข้อ */
+  /* รวบหัวข้อคอลัมน์ (เกรด, Scale, Exercise, Repertoire) ไว้ด้านบนสุดเพียงแถวเดียวเสมอ */
   var openedRecords = [];
   S.openedKeys.forEach(function(k){
     for(var i = 0; i < S.savedRecords.length; i++){
@@ -794,24 +792,22 @@ function renderStudent(){
   });
 
   if(openedRecords.length || S.newRecordForm){
-    html += '<div class="opened-records-stack">';
+    html += '<div class="shared-sheet-panel"><div class="opened-records-stack">';
+    html += renderRecordHeaderRow();
+
     openedRecords.forEach(function(entry){
       var isEditing = Boolean(S.editingKeys[entry.key]);
-      html += '<div class="opened-record-card">';
       if(isEditing){
-        html += renderEditableRecordBlock(entry.rec, { isNew: false, recKey: entry.key });
+        html += renderEditableRecordCard(entry.rec, { isNew: false, recKey: entry.key });
       } else {
-        html += renderReadOnlyRecordBlock(entry.rec, entry.key);
+        html += renderReadOnlyRecordCard(entry.rec, entry.key);
       }
-      html += '</div>';
     });
 
     if(S.newRecordForm){
-      html += '<div class="opened-record-card">';
-      html += renderEditableRecordBlock(S.newRecordForm, { isNew: true, recKey: '' });
-      html += '</div>';
+      html += renderEditableRecordCard(S.newRecordForm, { isNew: true, recKey: '' });
     }
-    html += '</div>';
+    html += '</div></div>';
   }
 
   /* ปุ่มเพิ่มช่องบันทึก */
