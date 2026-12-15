@@ -62,6 +62,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
 
 .sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
+.sheet-hdr-pad{width:10px;flex:0 0 10px}
 .sheet-hdr-spacer{width:100px;flex:0 0 100px}
 .shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 8px;text-align:center}
 .shdr.grade-h{width:76px;flex:0 0 76px}
@@ -203,7 +204,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.027';
+var APP_VERSION = 'v. 1.028';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -293,14 +294,16 @@ function fmtDate(s){
 
 function normalizeGradeValue(g){
   var raw = String(g || '').trim();
+  if(!raw || raw === 'เกรด') return '';
   var lower = raw.toLowerCase();
   if(lower === 'pre grade' || lower === 'pregrade' || lower === 'pg') return 'Pre Grade';
   if(lower === 'pre grade 13' || lower === 'pregrade 13' || lower === 'pregrade13' || lower === 'p13') return 'Pre Grade 13';
-  return raw || '13';
+  return raw;
 }
 
 function compactGradeLabel(g){
   var norm = normalizeGradeValue(g);
+  if(!norm) return 'เกรด';
   if(norm === 'Pre Grade') return 'PG';
   if(norm === 'Pre Grade 13') return 'P13';
   return norm;
@@ -397,7 +400,7 @@ function createNewRecordForm(){
   return {
     id: '',
     date: today(),
-    grade: '13',
+    grade: '',
     solfege: { text:'', comment:'' },
     parts: [blankPartItem()]
   };
@@ -474,7 +477,7 @@ function lessonDataToForm(lessonObj){
   return {
     id: String(lessonObj.id || ''),
     date: String(lessonObj.date || today()),
-    grade: normalizeGradeValue(lessonObj.grade || '13'),
+    grade: normalizeGradeValue(lessonObj.grade || ''),
     solfege: solfegeData,
     parts: parts
   };
@@ -746,6 +749,7 @@ function renderHome(){
 
 function renderRecordHeaderRow(showSolfege){
   return '<div class="sheet-hdr-row">'+
+    '<div class="sheet-hdr-pad"></div>'+
     '<div class="sheet-hdr-spacer"></div>'+
     '<div class="shdr grade-h">เกรด</div>'+
     (showSolfege ? '<div class="shdr solfege-h">Solfège</div>' : '')+
@@ -766,7 +770,7 @@ function renderEditableRecordCard(rec, opts){
   var hasSolfege = isSolfegeGrade(gradeNorm);
   var solf = rec.solfege || { text:'', comment:'' };
 
-  var html = '<div class="opened-record-card"><div class="sheet-board"><div class="sheet-body-row">';
+  var html = '<div class="opened-record-card" data-record-card="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'"><div class="sheet-board"><div class="sheet-body-row">';
 
   html += '<div class="sheet-date-col">'+
     '<button type="button" class="date-trigger-btn" data-act="pick-record-date" data-picker="'+esc(pickerId)+'" title="กดเพื่อเลือกวันที่จากปฏิทิน">'+esc(fmtDate(rec.date))+'</button>'+
@@ -777,6 +781,7 @@ function renderEditableRecordCard(rec, opts){
     '<div class="grade-select-wrap">'+
       '<button type="button" class="grade-display-btn" tabindex="-1" title="กดเพื่อเลือกเกรด">'+esc(compactGradeLabel(gradeNorm))+'</button>'+
       '<select class="grade-hidden-select" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-rec="grade" aria-label="เกรด">'+
+        '<option value=""'+(gradeNorm===''?' selected':'')+'>เกรด</option>'+
         GRADES.map(function(g){ return '<option value="'+esc(g)+'"'+(g===gradeNorm?' selected':'')+'>'+esc(g)+'</option>'; }).join('')+
       '</select>'+
     '</div>'+
@@ -1115,7 +1120,39 @@ document.addEventListener('change',function(e){
 });
 
 document.addEventListener('click',function(e){
-  var a=e.target.closest('[data-act]'); if(!a || a.closest('#layer')) return;
+  var a=e.target.closest('[data-act]');
+  if(S.view === 'student' && S.student && !e.target.closest('#layer')){
+    var clickedCard = e.target.closest('[data-record-card]');
+    var changed = false;
+
+    if(S.newRecordForm && !normalizeGradeValue(S.newRecordForm.grade)){
+      var isNewCard = clickedCard && clickedCard.dataset.recordCard === 'new';
+      var isAddSlotBtn = a && a.dataset.act === 'add-record-slot';
+      if(!isNewCard && !isAddSlotBtn){
+        S.newRecordForm = null;
+        changed = true;
+      }
+    }
+
+    Object.keys(S.editingKeys).forEach(function(k){
+      if(!S.editingKeys[k]) return;
+      var edRec = resolveTargetRecord('saved', k);
+      if(edRec && !normalizeGradeValue(edRec.grade)){
+        var isSameCard = clickedCard && clickedCard.dataset.recordCard === 'saved' && clickedCard.dataset.key === k;
+        if(!isSameCard){
+          delete S.editingKeys[k];
+          changed = true;
+        }
+      }
+    });
+
+    if(changed && !a){
+      render();
+      return;
+    }
+  }
+
+  if(!a || a.closest('#layer')) return;
   var act=a.dataset.act, d=a.dataset;
   switch(act){
     case 'tab': S.tab=d.v; render(); break;
