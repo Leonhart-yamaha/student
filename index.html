@@ -57,7 +57,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .add-slot-btn:hover{filter:brightness(1.05);box-shadow:0 8px 22px rgba(75,33,130,.28)}
 .add-slot-btn:active{transform:scale(.98)}
 
-/* ฟอร์มบันทึกการเรียน: ไม่มี scroll, ชิดซ้ายสุด, ยาวต่อเนื่องไปในแนวเดียว */
+/* ฟอร์มบันทึกการเรียน */
 .sheet-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:8px;flex-wrap:wrap;width:max-content;min-width:100%}
 .sheet-scroll{overflow:visible;padding-bottom:4px}
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
@@ -82,7 +82,6 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-parts-stack{flex:1;display:flex;flex-direction:column;gap:6px}
 .sheet-part-row{flex:1;display:flex;align-items:stretch;gap:6px}
 
-/* แบ่งความกว้างของแต่ละหัวข้อ: ข้อความ 30% / คอมเม้นท์ 70% และสูงเต็มแถวเท่าวันที่กับเกรด */
 .topic-pair{width:410px;flex:0 0 410px;display:flex;align-items:stretch;gap:6px}
 .msg-box{flex:0 0 calc(30% - 3px);width:calc(30% - 3px);height:100%;min-height:76px;background:var(--pm);border:2px solid var(--p);border-radius:10px;padding:6px;display:flex;align-items:stretch}
 .cmt-box{flex:0 0 calc(70% - 3px);width:calc(70% - 3px);height:100%;min-height:76px;background:var(--pl);border:2px solid var(--pm);border-radius:10px;padding:6px;display:flex;align-items:stretch}
@@ -102,14 +101,12 @@ main{width:100%;margin:0;padding:12px 16px}
 .p-ico.del:hover{background:#FADBD8}
 .p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
 
-/* เส้นและปุ่ม + ด้านล่างเพื่อเพิ่ม Part */
 .part-add-line-wrap{display:flex;align-items:center;gap:6px;margin-top:2px;padding-left:230px}
 .part-guide-line{flex:1;min-width:320px;height:3px;background:var(--p);border-radius:2px}
 .add-part-circle{width:34px;height:34px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 34px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
 .add-part-circle svg{width:18px;height:18px}
 .add-part-circle:hover{background:var(--p)}
 
-/* ปุ่มวันที่ที่ยุบเหลือแค่วันที่หลังกด Save */
 .collapsed-date-list{display:flex;flex-direction:column;gap:6px}
 .saved-date-btn{width:136px;min-height:40px;padding:7px 10px;border-radius:12px;border:2px solid var(--p);background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(75,33,130,.18)}
 .saved-date-btn:hover{filter:brightness(1.06)}
@@ -157,7 +154,6 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 .load{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:70;display:flex;align-items:center;justify-content:center;color:var(--p);font-weight:700;font-size:18px;gap:12px}
 .spin{width:28px;height:28px;border:4px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:spin .9s linear infinite}
 
-/* จอคอมพิวเตอร์ความสูงมาตรฐาน: จัดสัดส่วนให้พอดีเต็มจอไม่ต้อง scroll แนวตั้ง */
 @media (min-width:992px) and (max-height:820px){
   html,body{font-size:14px}
   main{padding:8px 12px}
@@ -186,7 +182,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.016';
+var APP_VERSION = 'v. 1.017';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -235,7 +231,7 @@ function api(fn){
   })
   .then(parseApiResponse)
   .catch(function(err){
-    if(fn === 'getStudents'){
+    if(fn === 'getStudents' || fn === 'getLessons' || fn === 'getLesson'){
       var q = API_URL + '?fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args));
       return fetch(q).then(function(r){
         if(!r.ok) throw err;
@@ -315,7 +311,7 @@ function confirmBox(msg, okLabel, danger, cancelLabel, cancelFirst){
   });
 }
 
-/* ================= โครงสร้างฟอร์มการบันทึก ================= */
+/* ================= โครงสร้างฟอร์มการบันทึกและแปลงข้อมูลกับ Sheet ================= */
 function blankPartItem(){
   return {
     scale: { text:'', comment:'' },
@@ -339,6 +335,7 @@ function hasAnyTextInPart(p){
 }
 function createNewRecordForm(){
   return {
+    id: '',
     date: today(),
     grade: '13',
     parts: [blankPartItem()]
@@ -346,9 +343,54 @@ function createNewRecordForm(){
 }
 function cloneRecordForm(rec){
   return {
+    id: rec.id || '',
     date: rec.date,
     grade: rec.grade,
     parts: (rec.parts || [blankPartItem()]).map(clonePartItem)
+  };
+}
+
+function formToSheetItems(rec){
+  var rows = [];
+  (rec.parts || []).forEach(function(part, idx){
+    var partLabel = 'Part ' + (idx + 1);
+    TOPICS.forEach(function(t){
+      var key = t[0], topicLabel = t[1];
+      var sec = part[key] || { text:'', comment:'' };
+      if(String(sec.text || '').trim() !== '' || String(sec.comment || '').trim() !== ''){
+        rows.push({
+          part: partLabel,
+          topic: topicLabel,
+          sub: String(sec.text || '').trim(),
+          comment: String(sec.comment || '').trim(),
+          hw: false
+        });
+      }
+    });
+  });
+  return rows;
+}
+
+function lessonDataToForm(lessonObj){
+  var partMap = {}, partOrder = [];
+  (lessonObj.items || []).forEach(function(it){
+    var pKey = String(it.part || 'Part 1');
+    if(!partMap[pKey]){
+      partMap[pKey] = blankPartItem();
+      partOrder.push(pKey);
+    }
+    var topicLower = String(it.topic || '').toLowerCase();
+    if(topicLower === 'scale' || topicLower === 'exercise' || topicLower === 'repertoire'){
+      partMap[pKey][topicLower].text = String(it.sub || '');
+      partMap[pKey][topicLower].comment = String(it.comment || '');
+    }
+  });
+  var parts = partOrder.length ? partOrder.map(function(k){ return partMap[k]; }) : [blankPartItem()];
+  return {
+    id: String(lessonObj.id || ''),
+    date: String(lessonObj.date || today()),
+    grade: String(lessonObj.grade || '13'),
+    parts: parts
   };
 }
 
@@ -358,19 +400,51 @@ function openRecordSlot(){
 }
 
 function saveCurrentRecordForm(){
-  if(!S.recordForm) return;
-  S.savedRecords.push(cloneRecordForm(S.recordForm));
-  S.recordForm = null;
-  render();
-  toast('บันทึกแล้ว ยุบเหลือแค่วันที่');
+  if(!S.recordForm || !S.student) return;
+  var payload = {
+    id: S.recordForm.id || undefined,
+    studentId: S.student.id,
+    date: S.recordForm.date,
+    grade: S.recordForm.grade,
+    items: formToSheetItems(S.recordForm)
+  };
+  busy(true);
+  api('saveLesson', payload).then(function(res){
+    var savedId = (res && res.id) || S.recordForm.id || '';
+    var entry = cloneRecordForm(S.recordForm);
+    entry.id = savedId;
+    S.savedRecords.unshift(entry);
+    S.recordForm = null;
+    render();
+    toast('บันทึกลงชีตเรียบร้อยแล้ว');
+  }).catch(function(err){
+    toast('บันทึกไม่สำเร็จ: ' + err.message, true);
+  }).then(function(){
+    busy(false);
+  });
 }
 
 function reopenSavedRecord(idx){
   var item = S.savedRecords[idx];
   if(!item) return;
-  S.savedRecords.splice(idx, 1);
-  S.recordForm = cloneRecordForm(item);
-  render();
+  if(item.id){
+    busy(true);
+    api('getLesson', item.id).then(function(fullLesson){
+      S.savedRecords.splice(idx, 1);
+      S.recordForm = lessonDataToForm(fullLesson);
+      render();
+    }).catch(function(){
+      S.savedRecords.splice(idx, 1);
+      S.recordForm = cloneRecordForm(item);
+      render();
+    }).then(function(){
+      busy(false);
+    });
+  } else {
+    S.savedRecords.splice(idx, 1);
+    S.recordForm = cloneRecordForm(item);
+    render();
+  }
 }
 
 function openDatePicker(){
@@ -389,6 +463,16 @@ function openDatePicker(){
 function loadStudents(){
   busy(true);
   return api('getStudents').then(function(r){ S.students=r; }).catch(function(e){ toast('โหลดข้อมูลไม่สำเร็จ: '+e.message,true); }).then(function(){ busy(false); });
+}
+
+function loadStudentLessons(studentId){
+  return api('getLessons', studentId).then(function(list){
+    S.savedRecords = (list || []).map(function(l){
+      return { id: String(l.id), date: String(l.date), grade: String(l.grade), parts: [blankPartItem()] };
+    });
+  }).catch(function(){
+    S.savedRecords = [];
+  });
 }
 
 function groupStudentsByDay(list){
@@ -482,7 +566,6 @@ function renderRecordForm(rec){
 
   html += '<div class="sheet-scroll"><div class="sheet-board">';
 
-  /* แถวหัวข้อด้านบน */
   html += '<div class="sheet-hdr-row">'+
     '<div class="sheet-hdr-spacer"></div>'+
     '<div class="shdr grade-h">เกรด</div>'+
@@ -491,7 +574,6 @@ function renderRecordForm(rec){
     '<div class="shdr topic-h">Repertoire</div>'+
   '</div>';
 
-  /* แถวหลักของฟอร์ม: วันที่ | เกรด | รายการ Part */
   html += '<div class="sheet-body-row">';
 
   html += '<div class="sheet-date-col">'+
@@ -539,7 +621,6 @@ function renderRecordForm(rec){
 
   html += '</div>';
 
-  /* เส้นแนวนอนและปุ่ม + ด้านล่างเพื่อเพิ่ม Part */
   html += '<div class="part-add-line-wrap">'+
     '<div class="part-guide-line"></div>'+
     '<button type="button" class="add-part-circle" data-act="add-part-slot" title="เพิ่ม Part" aria-label="เพิ่ม Part">'+IC.plus+'</button>'+
@@ -584,7 +665,11 @@ function openStudent(id){
   S.view='student';
   S.recordForm=null;
   S.savedRecords=[];
-  render();
+  busy(true);
+  loadStudentLessons(st.id).then(function(){
+    busy(false);
+    render();
+  });
 }
 
 function goHome(){
