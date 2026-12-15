@@ -116,7 +116,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .add-part-circle svg{width:18px;height:18px}
 .add-part-circle:hover{background:var(--p)}
 
-.collapsed-date-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.collapsed-date-list{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
 .saved-date-btn{width:136px;min-height:40px;padding:7px 10px;border-radius:12px;border:2px solid var(--p);background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(75,33,130,.18)}
 .saved-date-btn:hover{filter:brightness(1.06)}
 .saved-date-btn.is-open{background:#fff;color:var(--p);border-color:var(--pm);box-shadow:0 0 0 2px var(--pl)}
@@ -195,7 +195,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.020';
+var APP_VERSION = 'v. 1.021';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -719,9 +719,10 @@ function renderEditableRecordBlock(rec, opts){
   return html;
 }
 
-/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่มดินสอ (แก้ไข) และกากบาท (ปิด) */
+/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: แสดงหัวข้อกำกับวันที่เปิดดู + กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่มดินสอและกากบาท */
 function renderReadOnlyRecordBlock(rec, recKey){
   var html = '<div class="sheet-scroll"><div class="sheet-board">';
+  html += renderRecordHeaderRow();
   html += '<div class="sheet-body-row">';
 
   html += '<div class="sheet-date-col">'+
@@ -770,7 +771,7 @@ function renderStudent(){
     '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+'</small><span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
   '</header><main>';
 
-  /* ปุ่มวันที่ที่บันทึกแล้ว (เรียงจากเก่าไปใหม่ กดแล้วแสดงทันทีโดยไม่โหลดใหม่) */
+  /* ปุ่มวันที่ที่บันทึกแล้ว (เรียงเป็น 1 คอลัมน์แนวตั้ง จากเก่าไปใหม่ กดแล้วแสดงทันทีโดยไม่โหลดใหม่) */
   if(S.savedRecords.length){
     html += '<div class="collapsed-date-list">'+
       S.savedRecords.map(function(item, idx){
@@ -781,7 +782,7 @@ function renderStudent(){
     '</div>';
   }
 
-  /* แสดงหัวข้อคอลัมน์เมื่อมีการเปิดดู/แก้ไขวันเก่า หรือกำลังสร้างช่องบันทึกใหม่ */
+  /* แสดงข้อมูลวันที่เปิดอยู่พร้อมกันหลายวันใต้หัวข้อ */
   var openedRecords = [];
   S.openedKeys.forEach(function(k){
     for(var i = 0; i < S.savedRecords.length; i++){
