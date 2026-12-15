@@ -62,8 +62,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
 
 .sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
-.sheet-hdr-pad{width:10px;flex:0 0 10px}
-.sheet-hdr-spacer{width:100px;flex:0 0 100px}
+.sheet-hdr-spacer{width:106px;flex:0 0 106px}
 .shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 8px;text-align:center}
 .shdr.grade-h{width:76px;flex:0 0 76px}
 .shdr.solfege-h{width:260px;flex:0 0 260px;background:#5E3A96}
@@ -114,14 +113,14 @@ main{width:100%;margin:0;padding:12px 16px}
 .p-ico.edit-ico{background:#fff;color:var(--p);border-color:var(--pm)}
 .p-ico.edit-ico:hover{background:var(--pl)}
 .p-ico.close-ico{background:#FDECEA;color:var(--red);border-color:#F5C6C2;font-weight:700;font-size:14px}
-.p-ico.close-ico:hover{background:#FADBD8}
+.p-ico.close-ico:hover{background:var(--FADBD8)}
 .p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
 
-/* เส้นชี้ปุ่ม + วางให้ตรงกับโซนปุ่มเครื่องมือของแถวด้านบนเสมอ */
-.part-add-line-wrap{display:flex;align-items:center;gap:6px;margin-top:2px;padding-left:188px;width:1158px}
-.part-add-line-wrap.has-solfege{padding-left:454px;width:1424px}
+/* เส้นชี้ปุ่ม + วางยาวตั้งแต่ใต้เกรดไปจนสุดขอบขวาของ Repertoire พอดี */
+.part-add-line-wrap{display:flex;align-items:center;gap:0;margin-top:2px;margin-left:106px;width:1234px}
+.part-add-line-wrap.has-solfege{margin-left:372px;width:1500px}
 .part-guide-line{flex:1;height:3px;background:var(--p);border-radius:2px}
-.add-part-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
+.add-part-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;margin-left:6px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
 .add-part-circle svg{width:17px;height:17px}
 .add-part-circle:hover{background:var(--p)}
 
@@ -204,7 +203,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.028';
+var APP_VERSION = 'v. 1.029';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -749,7 +748,6 @@ function renderHome(){
 
 function renderRecordHeaderRow(showSolfege){
   return '<div class="sheet-hdr-row">'+
-    '<div class="sheet-hdr-pad"></div>'+
     '<div class="sheet-hdr-spacer"></div>'+
     '<div class="shdr grade-h">เกรด</div>'+
     (showSolfege ? '<div class="shdr solfege-h">Solfège</div>' : '')+
