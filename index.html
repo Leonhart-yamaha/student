@@ -196,7 +196,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.022';
+var APP_VERSION = 'v. 1.023';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -431,6 +431,45 @@ function lessonDataToForm(lessonObj){
 function openNewRecordSlot(){
   S.newRecordForm = createNewRecordForm();
   render();
+}
+
+function copySavedRecordToNewSlot(recKey){
+  var src = resolveTargetRecord('saved', recKey);
+  if(!src) return;
+  var copied = cloneRecordForm(src);
+  copied.id = '';
+  copied.date = today();
+  S.newRecordForm = copied;
+  render();
+  toast('คัดลอกข้อมูลของวันที่ ' + fmtDate(src.date) + ' มาเป็นช่องบันทึกใหม่แล้ว');
+}
+
+function deleteSavedRecord(recKey){
+  var src = resolveTargetRecord('saved', recKey);
+  if(!src) return;
+  var labelDate = fmtDate(src.date);
+  confirmBox('ต้องการลบข้อมูลทั้งหมดของวันที่ "' + labelDate + '" ใช่หรือไม่', 'ใช่', true, 'ยกเลิก', false).then(function(step1){
+    if(!step1) return;
+    confirmBox('ยืนยันอีกครั้ง: ต้องการลบข้อมูลการเรียนวันที่ "' + labelDate + '" ใช่หรือไม่', 'ยืนยันลบ', true, 'ยกเลิก', true).then(function(step2){
+      if(!step2) return;
+      busy(true);
+      var delPromise = src.id ? api('deleteLesson', src.id) : Promise.resolve();
+      delPromise.then(function(){
+        S.savedRecords = S.savedRecords.filter(function(item, idx){
+          return getRecordKey(item, idx) !== String(recKey);
+        });
+        var pos = S.openedKeys.indexOf(String(recKey));
+        if(pos >= 0) S.openedKeys.splice(pos, 1);
+        delete S.editingKeys[String(recKey)];
+        render();
+        toast('ลบข้อมูลวันที่ ' + labelDate + ' เรียบร้อยแล้ว');
+      }).catch(function(err){
+        toast('ลบไม่สำเร็จ: ' + err.message, true);
+      }).then(function(){
+        busy(false);
+      });
+    });
+  });
 }
 
 function saveRecordForm(recObj, isNewSlot){
@@ -719,7 +758,7 @@ function renderEditableRecordCard(rec, opts){
   return html;
 }
 
-/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่มดินสอและกากบาท */
+/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่ม แก้ไข -> Copy -> ลบ -> ปิด */
 function renderReadOnlyRecordCard(rec, recKey){
   var html = '<div class="opened-record-card"><div class="sheet-board"><div class="sheet-body-row">';
 
@@ -750,6 +789,8 @@ function renderReadOnlyRecordCard(rec, recKey){
     if(pIdx === 0){
       html += '<div class="part-act-box">'+
         '<button type="button" class="p-ico edit-ico" data-act="edit-saved-record" data-key="'+esc(recKey)+'" title="แก้ไขข้อมูลของวันนั้น" aria-label="แก้ไขข้อมูลของวันนั้น">'+IC.edit+'</button>'+
+        '<button type="button" class="p-ico copy" data-act="copy-saved-record" data-key="'+esc(recKey)+'" title="คัดลอกข้อมูลทั้งหมดของวันนั้นมาเป็นช่องบันทึกใหม่" aria-label="คัดลอกข้อมูลของวันนั้น">'+IC.copy+'</button>'+
+        '<button type="button" class="p-ico del" data-act="delete-saved-record" data-key="'+esc(recKey)+'" title="ลบข้อมูลทั้งหมดของวันนั้น" aria-label="ลบข้อมูลของวันนั้น">'+IC.trash+'</button>'+
         '<button type="button" class="p-ico close-ico" data-act="close-saved-record" data-key="'+esc(recKey)+'" title="ปิดข้อมูลของวันนั้น" aria-label="ปิดข้อมูลของวันนั้น">'+IC.close+'</button>'+
       '</div>';
     }
@@ -992,6 +1033,8 @@ document.addEventListener('click',function(e){
       break;
     case 'toggle-saved-record': toggleSavedRecordOpen(d.key); break;
     case 'edit-saved-record': setSavedRecordEditMode(d.key, true); break;
+    case 'copy-saved-record': copySavedRecordToNewSlot(d.key); break;
+    case 'delete-saved-record': deleteSavedRecord(d.key); break;
     case 'cancel-edit-record': setSavedRecordEditMode(d.key, false); break;
     case 'close-saved-record': closeSavedRecord(d.key); break;
     case 'add-part-slot':
