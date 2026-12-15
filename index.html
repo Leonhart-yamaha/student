@@ -110,6 +110,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .collapsed-date-list{display:flex;flex-direction:column;gap:6px}
 .saved-date-btn{width:136px;min-height:40px;padding:7px 10px;border-radius:12px;border:2px solid var(--p);background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(75,33,130,.18)}
 .saved-date-btn:hover{filter:brightness(1.06)}
+.saved-date-btn.active-open{outline:3px solid var(--pm);filter:brightness(1.08)}
 
 /* home day button strip + drawer */
 .day-board{max-width:1360px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 6px rgba(75,33,130,.07)}
@@ -182,7 +183,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.018';
+var APP_VERSION = 'v. 1.019';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -222,6 +223,7 @@ function api(fn){
   var args = Array.prototype.slice.call(arguments, 1);
   return fetch(API_URL, {
     method: 'POST',
+    redirect: 'follow',
     headers: { 'Content-Type': 'text/plain;charset=utf-8' },
     body: JSON.stringify({ fn: fn, args: args })
   })
@@ -233,7 +235,7 @@ function api(fn){
   .catch(function(err){
     if(fn === 'getStudents' || fn === 'getLessons' || fn === 'getLesson'){
       var q = API_URL + '?fn=' + encodeURIComponent(fn) + '&args=' + encodeURIComponent(JSON.stringify(args));
-      return fetch(q).then(function(r){
+      return fetch(q, { method: 'GET', redirect: 'follow' }).then(function(r){
         if(!r.ok) throw err;
         return r.text();
       }).then(parseApiResponse).catch(function(){ throw err; });
@@ -250,7 +252,8 @@ var S = {
   students:{ active:[], archived:[] },
   student:null,
   recordForm:null,
-  savedRecords:[]
+  savedRecords:[],
+  loadingLesson:false
 };
 var $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
@@ -407,12 +410,13 @@ function lessonDataToForm(lessonObj){
 }
 
 function openRecordSlot(){
+  if(S.loadingLesson) return;
   S.recordForm = createNewRecordForm();
   render();
 }
 
 function saveCurrentRecordForm(){
-  if(!S.recordForm || !S.student) return;
+  if(!S.recordForm || !S.student || S.loadingLesson) return;
   var payload = {
     id: S.recordForm.id || undefined,
     studentId: S.student.id,
@@ -420,12 +424,24 @@ function saveCurrentRecordForm(){
     grade: S.recordForm.grade,
     items: formToSheetItems(S.recordForm)
   };
+  S.loadingLesson = true;
   busy(true);
   api('saveLesson', payload).then(function(res){
-    var savedId = (res && res.id) || S.recordForm.id || '';
+    var savedId = String((res && res.id) || S.recordForm.id || '');
     var entry = cloneRecordForm(S.recordForm);
     entry.id = savedId;
-    S.savedRecords.push(entry);
+
+    var replaced = false;
+    for(var i = 0; i < S.savedRecords.length; i++){
+      if(savedId && String(S.savedRecords[i].id) === savedId){
+        S.savedRecords[i] = entry;
+        replaced = true;
+        break;
+      }
+    }
+    if(!replaced){
+      S.savedRecords.push(entry);
+    }
     S.savedRecords.sort(compareLessonAsc);
     S.recordForm = null;
     render();
@@ -433,28 +449,29 @@ function saveCurrentRecordForm(){
   }).catch(function(err){
     toast('บันทึกไม่สำเร็จ: ' + err.message, true);
   }).then(function(){
+    S.loadingLesson = false;
     busy(false);
   });
 }
 
 function reopenSavedRecord(idx){
+  if(S.loadingLesson) return;
   var item = S.savedRecords[idx];
   if(!item) return;
+
   if(item.id){
+    S.loadingLesson = true;
     busy(true);
     api('getLesson', item.id).then(function(fullLesson){
-      S.savedRecords.splice(idx, 1);
       S.recordForm = lessonDataToForm(fullLesson);
       render();
-    }).catch(function(){
-      S.savedRecords.splice(idx, 1);
-      S.recordForm = cloneRecordForm(item);
-      render();
+    }).catch(function(err){
+      toast('โหลดข้อมูลวันนี้ไม่สำเร็จ: ' + err.message, true);
     }).then(function(){
+      S.loadingLesson = false;
       busy(false);
     });
   } else {
-    S.savedRecords.splice(idx, 1);
     S.recordForm = cloneRecordForm(item);
     render();
   }
@@ -645,6 +662,7 @@ function renderRecordForm(rec){
 
 function renderStudent(){
   var st=S.student;
+  var openId = S.recordForm ? String(S.recordForm.id || '') : '';
   var html='<header>'+
     '<button class="hbtn" data-act="back-home" aria-label="กลับ">'+IC.back+'</button>'+
     '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+'</small><span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
@@ -653,7 +671,8 @@ function renderStudent(){
   if(S.savedRecords.length){
     html += '<div class="collapsed-date-list" style="margin-bottom:8px">'+
       S.savedRecords.map(function(item, idx){
-        return '<button type="button" class="saved-date-btn" data-act="reopen-saved-record" data-idx="'+idx+'" title="กดเพื่อเปิดดู/แก้ไข">'+esc(fmtDate(item.date))+'</button>';
+        var isOpen = openId && String(item.id) === openId;
+        return '<button type="button" class="saved-date-btn'+(isOpen?' active-open':'')+'" data-act="reopen-saved-record" data-idx="'+idx+'" title="กดเพื่อเปิดดู/แก้ไข">'+esc(fmtDate(item.date))+'</button>';
       }).join('')+
     '</div>';
   }
@@ -678,8 +697,10 @@ function openStudent(id){
   S.view='student';
   S.recordForm=null;
   S.savedRecords=[];
+  S.loadingLesson=true;
   busy(true);
   loadStudentLessons(st.id).then(function(){
+    S.loadingLesson=false;
     busy(false);
     render();
   });
@@ -690,6 +711,7 @@ function goHome(){
   S.student=null;
   S.recordForm=null;
   S.savedRecords=[];
+  S.loadingLesson=false;
   render();
 }
 
