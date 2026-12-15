@@ -35,6 +35,9 @@ header h1 .ver{font-weight:400;font-size:12px;color:rgba(255,255,255,.45);margin
 .modal .save{background:var(--pl);color:var(--p)}
 @keyframes spin{to{transform:rotate(360deg)}}
 
+.cancel-save-btn{width:42px;height:42px;border:1.5px solid #F5C6C2;border-radius:10px;background:#FDECEA;color:var(--red);display:inline-flex;align-items:center;justify-content:center;transition:.15s}
+.cancel-save-btn:hover{background:#FADBD8}
+
 main{width:100%;margin:0;padding:12px 16px}
 
 /* tabs / buttons */
@@ -196,7 +199,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.023';
+var APP_VERSION = 'v. 1.024';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -539,6 +542,19 @@ function setSavedRecordEditMode(recKey, on){
   render();
 }
 
+function cancelEditRecordWithConfirm(isNew, recKey){
+  confirmBox('ยกเลิกการบันทึกไหม', 'ใช่ ยกเลิกการบันทึก', false, 'ทำต่อ', true).then(function(confirmed){
+    if(!confirmed) return;
+    if(isNew){
+      S.newRecordForm = null;
+    } else {
+      delete S.editingKeys[recKey];
+    }
+    render();
+    toast('ยกเลิกการบันทึกแล้ว');
+  });
+}
+
 function closeSavedRecord(recKey){
   var pos = S.openedKeys.indexOf(recKey);
   if(pos >= 0) S.openedKeys.splice(pos, 1);
@@ -698,7 +714,7 @@ function renderEditableRecordCard(rec, opts){
   var html = '<div class="opened-record-card">';
   html += '<div class="sheet-toolbar">'+
     '<button type="button" class="save dirty" data-act="'+(isNew?'save-new-record':'save-edited-record')+'" '+(isNew?'':'data-key="'+esc(recKey)+'"')+' title="บันทึก" aria-label="บันทึก">'+IC.save+'</button>'+
-    (!isNew ? '<button type="button" class="btn light sm" data-act="cancel-edit-record" data-key="'+esc(recKey)+'">ยกเลิกแก้ไข</button>' : '')+
+    '<button type="button" class="cancel-save-btn" data-act="cancel-edit-with-confirm" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" title="ยกเลิกการบันทึก" aria-label="ยกเลิกการบันทึก">'+IC.close+'</button>'+
   '</div>';
 
   html += '<div class="sheet-board">';
@@ -1031,11 +1047,13 @@ document.addEventListener('click',function(e){
       var edRec = resolveTargetRecord('saved', d.key);
       saveRecordForm(edRec, false);
       break;
+    case 'cancel-edit-with-confirm':
+      cancelEditRecordWithConfirm(d.scope === 'new', d.key);
+      break;
     case 'toggle-saved-record': toggleSavedRecordOpen(d.key); break;
     case 'edit-saved-record': setSavedRecordEditMode(d.key, true); break;
     case 'copy-saved-record': copySavedRecordToNewSlot(d.key); break;
     case 'delete-saved-record': deleteSavedRecord(d.key); break;
-    case 'cancel-edit-record': setSavedRecordEditMode(d.key, false); break;
     case 'close-saved-record': closeSavedRecord(d.key); break;
     case 'add-part-slot':
       var addRec = resolveTargetRecord(d.scope, d.key);
