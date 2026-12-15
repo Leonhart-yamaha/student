@@ -59,7 +59,7 @@ main{width:100%;margin:0;padding:12px 16px}
 
 /* ฟอร์มบันทึกการเรียน */
 .sheet-toolbar{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-bottom:8px;flex-wrap:wrap;width:max-content;min-width:100%}
-.sheet-scroll{overflow:visible;padding-bottom:4px}
+.sheet-scroll{overflow-x:auto;padding-bottom:6px}
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
 
 .sheet-hdr-row{display:flex;align-items:stretch;gap:6px}
@@ -71,12 +71,14 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-body-row{display:flex;align-items:stretch;gap:6px}
 .sheet-date-col{width:136px;flex:0 0 136px;min-height:76px;background:var(--p);border:2px solid #351460;border-radius:12px;padding:7px 8px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;position:relative}
 .sheet-date-col .d-lbl{font-size:12px;opacity:.85}
+.sheet-date-col .d-val{font-size:13px;font-weight:700;line-height:1.3}
 .date-trigger-btn{width:100%;border:1.5px solid rgba(255,255,255,.35);border-radius:9px;background:rgba(255,255,255,.14);color:#fff;padding:6px 6px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;transition:.12s}
 .date-trigger-btn:hover{background:rgba(255,255,255,.24);border-color:#fff}
 .hidden-date-picker{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;bottom:0;left:50%}
 
 .sheet-grade-col{width:88px;flex:0 0 88px;min-height:76px;background:var(--p);border:2px solid #351460;border-radius:12px;padding:7px 5px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
 .sheet-grade-col .g-lbl{font-size:12px;opacity:.85}
+.sheet-grade-col .g-val{font-size:14px;font-weight:700;background:#fff;color:var(--p);border-radius:8px;padding:4px 6px;min-width:54px;text-align:center}
 .sheet-grade-col select{background:#fff;color:var(--p);border:1.5px solid var(--line);border-radius:8px;padding:4px 5px;min-height:34px;font-size:13px;font-weight:700;text-align:center}
 
 .sheet-parts-stack{flex:1;display:flex;flex-direction:column;gap:6px}
@@ -91,6 +93,9 @@ main{width:100%;margin:0;padding:12px 16px}
 .cell-cmt-input{width:100%;height:100%;min-height:60px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:6px 8px;font-size:14px;font-family:inherit;resize:none;line-height:1.35}
 .cell-cmt-input:focus{outline:2px solid var(--p);border-color:var(--p)}
 
+.view-box{width:100%;height:100%;min-height:60px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:6px 8px;font-size:14px;line-height:1.35;white-space:pre-wrap;word-break:break-word;display:flex;align-items:flex-start}
+.view-box.empty-txt{color:#9E94AA;font-style:italic}
+
 .part-act-box{background:var(--pll);border:2px solid var(--pm);border-radius:12px;padding:4px 6px;display:inline-flex;align-items:center;gap:5px;align-self:center}
 .p-ico{width:34px;height:34px;border-radius:9px;border:1.5px solid transparent;display:inline-flex;align-items:center;justify-content:center;transition:.12s}
 .p-ico svg{width:17px;height:17px}
@@ -99,6 +104,10 @@ main{width:100%;margin:0;padding:12px 16px}
 .p-ico.copy.disabled{opacity:.38;background:#EAE5F2;color:var(--muted);border-color:#C7BBD9;cursor:not-allowed}
 .p-ico.del{background:#FDECEA;color:var(--red);border-color:#F5C6C2}
 .p-ico.del:hover{background:#FADBD8}
+.p-ico.edit-ico{background:#fff;color:var(--p);border-color:var(--pm)}
+.p-ico.edit-ico:hover{background:var(--pl)}
+.p-ico.close-ico{background:#FDECEA;color:var(--red);border-color:#F5C6C2;font-weight:700;font-size:15px}
+.p-ico.close-ico:hover{background:#FADBD8}
 .p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
 
 .part-add-line-wrap{display:flex;align-items:center;gap:6px;margin-top:2px;padding-left:230px}
@@ -107,10 +116,13 @@ main{width:100%;margin:0;padding:12px 16px}
 .add-part-circle svg{width:18px;height:18px}
 .add-part-circle:hover{background:var(--p)}
 
-.collapsed-date-list{display:flex;flex-direction:column;gap:6px}
+.collapsed-date-list{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .saved-date-btn{width:136px;min-height:40px;padding:7px 10px;border-radius:12px;border:2px solid var(--p);background:linear-gradient(135deg,var(--p),var(--pm));color:#fff;font-weight:700;font-size:14px;display:inline-flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(75,33,130,.18)}
 .saved-date-btn:hover{filter:brightness(1.06)}
-.saved-date-btn.active-open{outline:3px solid var(--pm);filter:brightness(1.08)}
+.saved-date-btn.is-open{background:#fff;color:var(--p);border-color:var(--pm);box-shadow:0 0 0 2px var(--pl)}
+
+.opened-records-stack{display:flex;flex-direction:column;gap:14px}
+.opened-record-card{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px;box-shadow:0 2px 8px rgba(75,33,130,.06)}
 
 /* home day button strip + drawer */
 .day-board{max-width:1360px;background:#fff;border:1.5px solid var(--line);border-radius:18px;padding:12px;box-shadow:0 2px 6px rgba(75,33,130,.07)}
@@ -168,7 +180,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
   .sheet-grade-col select{min-height:32px;padding:2px 4px;font-size:12px}
   .sheet-parts-stack{gap:4px}
   .msg-box,.cmt-box{padding:4px 5px}
-  .cell-input,.cell-cmt-input{min-height:54px;padding:4px 7px;font-size:13px}
+  .cell-input,.cell-cmt-input,.view-box{min-height:54px;padding:4px 7px;font-size:13px}
   .part-act-box{padding:3px 6px}
   .p-ico{width:30px;height:30px}
   .part-add-line-wrap{margin-top:1px}
@@ -183,7 +195,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.019';
+var APP_VERSION = 'v. 1.020';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -194,7 +206,8 @@ var IC = {
   trash:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg>',
   edit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16v4zM13 7l4 4"/></svg>',
   box:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h18v4H3zM5 9v10h14V9M10 13h4"/></svg>',
-  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>'
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>',
+  close:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>'
 };
 
 /* ================= ค่าคงที่ ================= */
@@ -251,9 +264,10 @@ var S = {
   activeDay:{ active:'', archived:'' },
   students:{ active:[], archived:[] },
   student:null,
-  recordForm:null,
-  savedRecords:[],
-  loadingLesson:false
+  newRecordForm:null,        // ฟอร์มสร้างคาบเรียนใหม่ (หากเปิดอยู่)
+  savedRecords:[],          // ข้อมูลที่บันทึกแล้วทั้งหมด (โหลดทีเดียว เรียงจากเก่าไปใหม่)
+  openedKeys:[],            // รายการ key ของวันที่กำลังเปิดดู/แก้ไขอยู่ (เปิดพร้อมกันได้หลายวัน)
+  editingKeys:{}            // { [key]: true } สำหรับวันที่กำลังอยู่ในโหมดแก้ไข
 };
 var $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
@@ -268,6 +282,10 @@ function fmtDate(s){
   var beYear = +m[1] + 543;
   var monLabel = TH_MONTHS_SHORT[monIdx] || m[2];
   return dayNum + ' ' + monLabel + ' ' + beYear;
+}
+
+function getRecordKey(rec, fallbackIdx){
+  return rec && rec.id ? String(rec.id) : ('local_' + fallbackIdx);
 }
 
 function compareLessonAsc(a, b){
@@ -409,26 +427,24 @@ function lessonDataToForm(lessonObj){
   };
 }
 
-function openRecordSlot(){
-  if(S.loadingLesson) return;
-  S.recordForm = createNewRecordForm();
+function openNewRecordSlot(){
+  S.newRecordForm = createNewRecordForm();
   render();
 }
 
-function saveCurrentRecordForm(){
-  if(!S.recordForm || !S.student || S.loadingLesson) return;
+function saveRecordForm(recObj, isNewSlot){
+  if(!recObj || !S.student) return;
   var payload = {
-    id: S.recordForm.id || undefined,
+    id: recObj.id || undefined,
     studentId: S.student.id,
-    date: S.recordForm.date,
-    grade: S.recordForm.grade,
-    items: formToSheetItems(S.recordForm)
+    date: recObj.date,
+    grade: recObj.grade,
+    items: formToSheetItems(recObj)
   };
-  S.loadingLesson = true;
   busy(true);
   api('saveLesson', payload).then(function(res){
-    var savedId = String((res && res.id) || S.recordForm.id || '');
-    var entry = cloneRecordForm(S.recordForm);
+    var savedId = String((res && res.id) || recObj.id || '');
+    var entry = cloneRecordForm(recObj);
     entry.id = savedId;
 
     var replaced = false;
@@ -443,42 +459,55 @@ function saveCurrentRecordForm(){
       S.savedRecords.push(entry);
     }
     S.savedRecords.sort(compareLessonAsc);
-    S.recordForm = null;
+
+    if(isNewSlot){
+      S.newRecordForm = null;
+      if(savedId && S.openedKeys.indexOf(savedId) < 0){
+        S.openedKeys.push(savedId);
+      }
+    } else if(savedId){
+      delete S.editingKeys[savedId];
+    }
+
     render();
     toast('บันทึกลงชีตเรียบร้อยแล้ว');
   }).catch(function(err){
     toast('บันทึกไม่สำเร็จ: ' + err.message, true);
   }).then(function(){
-    S.loadingLesson = false;
     busy(false);
   });
 }
 
-function reopenSavedRecord(idx){
-  if(S.loadingLesson) return;
-  var item = S.savedRecords[idx];
-  if(!item) return;
-
-  if(item.id){
-    S.loadingLesson = true;
-    busy(true);
-    api('getLesson', item.id).then(function(fullLesson){
-      S.recordForm = lessonDataToForm(fullLesson);
-      render();
-    }).catch(function(err){
-      toast('โหลดข้อมูลวันนี้ไม่สำเร็จ: ' + err.message, true);
-    }).then(function(){
-      S.loadingLesson = false;
-      busy(false);
-    });
+function toggleSavedRecordOpen(recKey){
+  var pos = S.openedKeys.indexOf(recKey);
+  if(pos >= 0){
+    S.openedKeys.splice(pos, 1);
+    delete S.editingKeys[recKey];
   } else {
-    S.recordForm = cloneRecordForm(item);
-    render();
+    S.openedKeys.push(recKey);
   }
+  render();
 }
 
-function openDatePicker(){
-  var inp = document.getElementById('rec-date-picker');
+function setSavedRecordEditMode(recKey, on){
+  if(on){
+    S.editingKeys[recKey] = true;
+    if(S.openedKeys.indexOf(recKey) < 0) S.openedKeys.push(recKey);
+  } else {
+    delete S.editingKeys[recKey];
+  }
+  render();
+}
+
+function closeSavedRecord(recKey){
+  var pos = S.openedKeys.indexOf(recKey);
+  if(pos >= 0) S.openedKeys.splice(pos, 1);
+  delete S.editingKeys[recKey];
+  render();
+}
+
+function openDatePicker(pickerId){
+  var inp = document.getElementById(pickerId);
   if(!inp) return;
   if(typeof inp.showPicker === 'function'){
     try { inp.showPicker(); return; } catch (err) {}
@@ -489,7 +518,7 @@ function openDatePicker(){
   inp.click();
 }
 
-/* ================= การดึงข้อมูล ================= */
+/* ================= การดึงข้อมูลทีเดียวให้หมด ================= */
 function loadStudents(){
   busy(true);
   return api('getStudents').then(function(r){ S.students=r; }).catch(function(e){ toast('โหลดข้อมูลไม่สำเร็จ: '+e.message,true); }).then(function(){ busy(false); });
@@ -497,11 +526,32 @@ function loadStudents(){
 
 function loadStudentLessons(studentId){
   return api('getLessons', studentId).then(function(list){
-    S.savedRecords = (list || []).map(function(l){
-      return { id: String(l.id), date: String(l.date), grade: String(l.grade), parts: [blankPartItem()] };
+    var summaries = (list || []).map(function(l){
+      return { id: String(l.id), date: String(l.date), grade: String(l.grade) };
     }).sort(compareLessonAsc);
-  }).catch(function(){
+
+    if(!summaries.length){
+      S.savedRecords = [];
+      return;
+    }
+
+    return Promise.all(summaries.map(function(item){
+      return api('getLesson', item.id).then(function(fullLesson){
+        return lessonDataToForm(fullLesson);
+      }).catch(function(){
+        return {
+          id: item.id,
+          date: item.date,
+          grade: item.grade,
+          parts: [blankPartItem()]
+        };
+      });
+    })).then(function(fullList){
+      S.savedRecords = fullList.sort(compareLessonAsc);
+    });
+  }).catch(function(e){
     S.savedRecords = [];
+    toast('โหลดประวัติการเรียนไม่สำเร็จ: ' + e.message, true);
   });
 }
 
@@ -588,33 +638,42 @@ function renderHome(){
   $app.innerHTML=html+'</main>';
 }
 
-function renderRecordForm(rec){
-  var canCopyPart = rec.parts.length >= 2;
-  var html = '<div class="sheet-toolbar">'+
-    '<button type="button" class="save dirty" data-act="save-record-form" title="บันทึก" aria-label="บันทึก">'+IC.save+'</button>'+
-  '</div>';
-
-  html += '<div class="sheet-scroll"><div class="sheet-board">';
-
-  html += '<div class="sheet-hdr-row">'+
+function renderRecordHeaderRow(){
+  return '<div class="sheet-hdr-row">'+
     '<div class="sheet-hdr-spacer"></div>'+
     '<div class="shdr grade-h">เกรด</div>'+
     '<div class="shdr topic-h">Scale</div>'+
     '<div class="shdr topic-h">Exercise</div>'+
     '<div class="shdr topic-h">Repertoire</div>'+
   '</div>';
+}
+
+/* ฟอร์มสำหรับสร้างคาบเรียนใหม่ หรือแก้ไขคาบเรียนที่บันทึกแล้ว */
+function renderEditableRecordBlock(rec, opts){
+  var isNew = Boolean(opts && opts.isNew);
+  var recKey = String(opts && opts.recKey || '');
+  var pickerId = isNew ? 'rec-date-picker-new' : ('rec-date-picker-' + recKey);
+  var canCopyPart = rec.parts.length >= 2;
+
+  var html = '<div class="sheet-toolbar">'+
+    '<button type="button" class="save dirty" data-act="'+(isNew?'save-new-record':'save-edited-record')+'" '+(isNew?'':'data-key="'+esc(recKey)+'"')+' title="บันทึก" aria-label="บันทึก">'+IC.save+'</button>'+
+    (!isNew ? '<button type="button" class="btn light sm" data-act="cancel-edit-record" data-key="'+esc(recKey)+'">ยกเลิกแก้ไข</button>' : '')+
+  '</div>';
+
+  html += '<div class="sheet-scroll"><div class="sheet-board">';
+  html += renderRecordHeaderRow();
 
   html += '<div class="sheet-body-row">';
 
   html += '<div class="sheet-date-col">'+
     '<span class="d-lbl">วันที่</span>'+
-    '<button type="button" class="date-trigger-btn" data-act="pick-record-date" title="กดเพื่อเลือกวันที่จากปฏิทิน">'+esc(fmtDate(rec.date))+'</button>'+
-    '<input type="date" id="rec-date-picker" class="hidden-date-picker" data-rec="date" value="'+esc(rec.date)+'" tabindex="-1">'+
+    '<button type="button" class="date-trigger-btn" data-act="pick-record-date" data-picker="'+esc(pickerId)+'" title="กดเพื่อเลือกวันที่จากปฏิทิน">'+esc(fmtDate(rec.date))+'</button>'+
+    '<input type="date" id="'+esc(pickerId)+'" class="hidden-date-picker" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-rec="date" value="'+esc(rec.date)+'" tabindex="-1">'+
   '</div>';
 
   html += '<div class="sheet-grade-col">'+
     '<span class="g-lbl">เกรด</span>'+
-    '<select data-rec="grade">'+
+    '<select data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-rec="grade">'+
       GRADES.map(function(g){ return '<option'+(g===rec.grade?' selected':'')+'>'+g+'</option>'; }).join('')+
     '</select>'+
   '</div>';
@@ -629,17 +688,17 @@ function renderRecordForm(rec){
       var key = t[0];
       var sec = part[key];
       html += '<div class="topic-pair">'+
-        '<div class="msg-box"><input type="text" class="cell-input" placeholder="ข้อความ" value="'+esc(sec.text)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="text"></div>'+
-        '<div class="cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-p="'+pIdx+'" data-t="'+key+'" data-f="comment">'+esc(sec.comment)+'</textarea></div>'+
+        '<div class="msg-box"><input type="text" class="cell-input" placeholder="ข้อความ" value="'+esc(sec.text)+'" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="text"></div>'+
+        '<div class="cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="comment">'+esc(sec.comment)+'</textarea></div>'+
       '</div>';
     });
 
     html += '<div class="part-act-box">'+
-      '<button type="button" class="p-ico copy'+(canCopyPart?'':' disabled')+'" data-act="copy-part" data-p="'+pIdx+'" '+
+      '<button type="button" class="p-ico copy'+(canCopyPart?'':' disabled')+'" data-act="copy-part" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" '+
         (canCopyPart?'title="คัดลอก Part นี้" aria-label="คัดลอก Part นี้"':'disabled title="ใช้ได้เมื่อมี Part ใหม่ (Part ที่ 2 ขึ้นไป)" aria-label="คัดลอกใช้งานได้เมื่อมี Part ใหม่"')+'>'+
         IC.copy+
       '</button>'+
-      '<button type="button" class="p-ico del" data-act="del-part-or-text" data-p="'+pIdx+'" title="'+(showNextStepIsPart?'กดอีกครั้งเพื่อลบพาร์ท':'ลบข้อความในช่องนี้')+'" aria-label="ลบ">'+
+      '<button type="button" class="p-ico del" data-act="del-part-or-text" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" title="'+(showNextStepIsPart?'กดอีกครั้งเพื่อลบพาร์ท':'ลบข้อความในช่องนี้')+'" aria-label="ลบ">'+
         IC.trash+
       '</button>'+
       (showNextStepIsPart ? '<span class="p-step-tag">ลบพาร์ท</span>' : '')+
@@ -653,36 +712,118 @@ function renderRecordForm(rec){
 
   html += '<div class="part-add-line-wrap">'+
     '<div class="part-guide-line"></div>'+
-    '<button type="button" class="add-part-circle" data-act="add-part-slot" title="เพิ่ม Part" aria-label="เพิ่ม Part">'+IC.plus+'</button>'+
+    '<button type="button" class="add-part-circle" data-act="add-part-slot" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" title="เพิ่ม Part" aria-label="เพิ่ม Part">'+IC.plus+'</button>'+
   '</div>';
 
   html += '</div></div>';
   return html;
 }
 
+/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่มดินสอ (แก้ไข) และกากบาท (ปิด) */
+function renderReadOnlyRecordBlock(rec, recKey){
+  var html = '<div class="sheet-scroll"><div class="sheet-board">';
+  html += '<div class="sheet-body-row">';
+
+  html += '<div class="sheet-date-col">'+
+    '<span class="d-lbl">วันที่</span>'+
+    '<span class="d-val">'+esc(fmtDate(rec.date))+'</span>'+
+  '</div>';
+
+  html += '<div class="sheet-grade-col">'+
+    '<span class="g-lbl">เกรด</span>'+
+    '<span class="g-val">'+esc(rec.grade)+'</span>'+
+  '</div>';
+
+  html += '<div class="sheet-parts-stack">';
+  rec.parts.forEach(function(part, pIdx){
+    html += '<div class="sheet-part-row">';
+    TOPICS.forEach(function(t){
+      var key = t[0];
+      var sec = part[key] || { text:'', comment:'' };
+      var txtVal = String(sec.text || '');
+      var cmtVal = String(sec.comment || '');
+      html += '<div class="topic-pair">'+
+        '<div class="msg-box"><div class="view-box'+(txtVal.trim()?'':' empty-txt')+'">'+(txtVal.trim()?esc(txtVal):'-')+'</div></div>'+
+        '<div class="cmt-box"><div class="view-box'+(cmtVal.trim()?'':' empty-txt')+'">'+(cmtVal.trim()?esc(cmtVal):'-')+'</div></div>'+
+      '</div>';
+    });
+
+    if(pIdx === 0){
+      html += '<div class="part-act-box">'+
+        '<button type="button" class="p-ico edit-ico" data-act="edit-saved-record" data-key="'+esc(recKey)+'" title="แก้ไขข้อมูลของวันนั้น" aria-label="แก้ไขข้อมูลของวันนั้น">'+IC.edit+'</button>'+
+        '<button type="button" class="p-ico close-ico" data-act="close-saved-record" data-key="'+esc(recKey)+'" title="ปิดข้อมูลของวันนั้น" aria-label="ปิดข้อมูลของวันนั้น">'+IC.close+'</button>'+
+      '</div>';
+    }
+
+    html += '</div>';
+  });
+  html += '</div>';
+
+  html += '</div></div></div>';
+  return html;
+}
+
 function renderStudent(){
   var st=S.student;
-  var openId = S.recordForm ? String(S.recordForm.id || '') : '';
   var html='<header>'+
     '<button class="hbtn" data-act="back-home" aria-label="กลับ">'+IC.back+'</button>'+
     '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+'</small><span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
   '</header><main>';
 
+  /* ปุ่มวันที่ที่บันทึกแล้ว (เรียงจากเก่าไปใหม่ กดแล้วแสดงทันทีโดยไม่โหลดใหม่) */
   if(S.savedRecords.length){
-    html += '<div class="collapsed-date-list" style="margin-bottom:8px">'+
+    html += '<div class="collapsed-date-list">'+
       S.savedRecords.map(function(item, idx){
-        var isOpen = openId && String(item.id) === openId;
-        return '<button type="button" class="saved-date-btn'+(isOpen?' active-open':'')+'" data-act="reopen-saved-record" data-idx="'+idx+'" title="กดเพื่อเปิดดู/แก้ไข">'+esc(fmtDate(item.date))+'</button>';
+        var k = getRecordKey(item, idx);
+        var isOpen = S.openedKeys.indexOf(k) >= 0;
+        return '<button type="button" class="saved-date-btn'+(isOpen?' is-open':'')+'" data-act="toggle-saved-record" data-key="'+esc(k)+'" title="'+(isOpen?'กดเพื่อพับปิด':'กดเพื่อแสดงข้อมูลของวันนั้น')+'">'+esc(fmtDate(item.date))+'</button>';
       }).join('')+
     '</div>';
   }
 
-  if(S.recordForm){
-    html += renderRecordForm(S.recordForm);
-  } else {
-    html += '<div class="center-action-wrap">'+
-      '<button type="button" class="add-slot-btn" data-act="add-record-slot">'+IC.plus+'เพิ่มช่องบันทึก</button>'+
-    '</div>';
+  /* แสดงหัวข้อคอลัมน์เมื่อมีการเปิดดู/แก้ไขวันเก่า หรือกำลังสร้างช่องบันทึกใหม่ */
+  var openedRecords = [];
+  S.openedKeys.forEach(function(k){
+    for(var i = 0; i < S.savedRecords.length; i++){
+      if(getRecordKey(S.savedRecords[i], i) === k){
+        openedRecords.push({ key: k, rec: S.savedRecords[i] });
+        break;
+      }
+    }
+  });
+
+  if(openedRecords.length || S.newRecordForm){
+    html += '<div class="opened-records-stack">';
+    openedRecords.forEach(function(entry){
+      var isEditing = Boolean(S.editingKeys[entry.key]);
+      html += '<div class="opened-record-card">';
+      if(isEditing){
+        html += renderEditableRecordBlock(entry.rec, { isNew: false, recKey: entry.key });
+      } else {
+        html += renderReadOnlyRecordBlock(entry.rec, entry.key);
+      }
+      html += '</div>';
+    });
+
+    if(S.newRecordForm){
+      html += '<div class="opened-record-card">';
+      html += renderEditableRecordBlock(S.newRecordForm, { isNew: true, recKey: '' });
+      html += '</div>';
+    }
+    html += '</div>';
+  }
+
+  /* ปุ่มเพิ่มช่องบันทึก */
+  if(!S.newRecordForm){
+    if(!S.savedRecords.length && !openedRecords.length){
+      html += '<div class="center-action-wrap">'+
+        '<button type="button" class="add-slot-btn" data-act="add-record-slot">'+IC.plus+'เพิ่มช่องบันทึก</button>'+
+      '</div>';
+    } else {
+      html += '<div style="margin-top:14px">'+
+        '<button type="button" class="btn" data-act="add-record-slot">'+IC.plus+'เพิ่มช่องบันทึก</button>'+
+      '</div>';
+    }
   }
 
   html += '</main>';
@@ -695,12 +836,12 @@ function openStudent(id){
   if(!st) return;
   S.student=st;
   S.view='student';
-  S.recordForm=null;
+  S.newRecordForm=null;
   S.savedRecords=[];
-  S.loadingLesson=true;
+  S.openedKeys=[];
+  S.editingKeys={};
   busy(true);
   loadStudentLessons(st.id).then(function(){
-    S.loadingLesson=false;
     busy(false);
     render();
   });
@@ -709,9 +850,10 @@ function openStudent(id){
 function goHome(){
   S.view='home';
   S.student=null;
-  S.recordForm=null;
+  S.newRecordForm=null;
   S.savedRecords=[];
-  S.loadingLesson=false;
+  S.openedKeys=[];
+  S.editingKeys={};
   render();
 }
 
@@ -772,18 +914,31 @@ function studentForm(st){
   };
 }
 
+function resolveTargetRecord(scope, key){
+  if(scope === 'new') return S.newRecordForm;
+  for(var i = 0; i < S.savedRecords.length; i++){
+    if(getRecordKey(S.savedRecords[i], i) === String(key)){
+      return S.savedRecords[i];
+    }
+  }
+  return null;
+}
+
 /* ================= เหตุการณ์ ================= */
 document.addEventListener('input',function(e){
   var el=e.target;
-  if(!S.recordForm) return;
-  if(el.dataset && el.dataset.rec==='date'){
-    S.recordForm.date = el.value;
-    var btn = document.querySelector('.date-trigger-btn');
-    if(btn) btn.textContent = fmtDate(S.recordForm.date);
+  if(!el || !el.dataset) return;
+  var rec = resolveTargetRecord(el.dataset.scope, el.dataset.key);
+  if(!rec) return;
+
+  if(el.dataset.rec==='date'){
+    rec.date = el.value;
+    var triggerBtn = el.parentElement && el.parentElement.querySelector('.date-trigger-btn');
+    if(triggerBtn) triggerBtn.textContent = fmtDate(rec.date);
     return;
   }
-  if(el.dataset && el.dataset.p !== undefined && el.dataset.t && el.dataset.f){
-    var part = S.recordForm.parts[+el.dataset.p];
+  if(el.dataset.p !== undefined && el.dataset.t && el.dataset.f){
+    var part = rec.parts[+el.dataset.p];
     if(part && part[el.dataset.t]){
       part[el.dataset.t][el.dataset.f] = el.value;
       if(hasAnyTextInPart(part)) part.textCleared = false;
@@ -793,16 +948,19 @@ document.addEventListener('input',function(e){
 
 document.addEventListener('change',function(e){
   var el=e.target;
-  if(!S.recordForm) return;
-  if(el.dataset && el.dataset.rec==='date'){
-    S.recordForm.date = el.value;
+  if(!el || !el.dataset) return;
+  var rec = resolveTargetRecord(el.dataset.scope, el.dataset.key);
+  if(!rec) return;
+
+  if(el.dataset.rec==='date'){
+    rec.date = el.value;
     el.style.opacity = '0';
     el.style.pointerEvents = 'none';
     render();
     return;
   }
-  if(el.dataset && el.dataset.rec==='grade'){
-    S.recordForm.grade = el.value;
+  if(el.dataset.rec==='grade'){
+    rec.grade = el.value;
   }
 });
 
@@ -828,28 +986,38 @@ document.addEventListener('click',function(e){
       }); break;
     case 'open-student': openStudent(d.id); break;
     case 'back-home': goHome(); break;
-    case 'add-record-slot': openRecordSlot(); break;
-    case 'pick-record-date': openDatePicker(); break;
-    case 'save-record-form': saveCurrentRecordForm(); break;
-    case 'reopen-saved-record': reopenSavedRecord(+d.idx); break;
+    case 'add-record-slot': openNewRecordSlot(); break;
+    case 'pick-record-date': openDatePicker(d.picker); break;
+    case 'save-new-record': saveRecordForm(S.newRecordForm, true); break;
+    case 'save-edited-record':
+      var edRec = resolveTargetRecord('saved', d.key);
+      saveRecordForm(edRec, false);
+      break;
+    case 'toggle-saved-record': toggleSavedRecordOpen(d.key); break;
+    case 'edit-saved-record': setSavedRecordEditMode(d.key, true); break;
+    case 'cancel-edit-record': setSavedRecordEditMode(d.key, false); break;
+    case 'close-saved-record': closeSavedRecord(d.key); break;
     case 'add-part-slot':
-      if(!S.recordForm) return;
-      S.recordForm.parts.push(blankPartItem());
+      var addRec = resolveTargetRecord(d.scope, d.key);
+      if(!addRec) return;
+      addRec.parts.push(blankPartItem());
       render();
       break;
     case 'copy-part':
-      if(!S.recordForm || S.recordForm.parts.length < 2) return;
+      var cpRec = resolveTargetRecord(d.scope, d.key);
+      if(!cpRec || cpRec.parts.length < 2) return;
       var pIdxCopy = +d.p;
-      var srcPart = S.recordForm.parts[pIdxCopy];
+      var srcPart = cpRec.parts[pIdxCopy];
       if(!srcPart) return;
-      S.recordForm.parts.splice(pIdxCopy + 1, 0, clonePartItem(srcPart));
+      cpRec.parts.splice(pIdxCopy + 1, 0, clonePartItem(srcPart));
       render();
       toast('คัดลอก Part แล้ว');
       break;
     case 'del-part-or-text':
-      if(!S.recordForm) return;
+      var delRec = resolveTargetRecord(d.scope, d.key);
+      if(!delRec) return;
       var pIdxDel = +d.p;
-      var targetPart = S.recordForm.parts[pIdxDel];
+      var targetPart = delRec.parts[pIdxDel];
       if(!targetPart) return;
       var isPart2OrMore = pIdxDel >= 1;
 
@@ -861,7 +1029,7 @@ document.addEventListener('click',function(e){
         render();
         toast(isPart2OrMore ? 'ลบข้อความในช่องแล้ว กดถังขยะอีกครั้งเพื่อลบพาร์ท' : 'ลบการบันทึกในช่องนี้แล้ว');
       } else if(isPart2OrMore && targetPart.textCleared){
-        S.recordForm.parts.splice(pIdxDel, 1);
+        delRec.parts.splice(pIdxDel, 1);
         render();
         toast('ลบพาร์ทเรียบร้อยแล้ว');
       } else if(isPart2OrMore){
