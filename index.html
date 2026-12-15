@@ -68,7 +68,8 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
 .sheet-hdr-spacer{width:136px;flex:0 0 136px}
 .shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 8px;text-align:center}
-.shdr.grade-h{width:88px;flex:0 0 88px}
+.shdr.grade-h{width:96px;flex:0 0 96px}
+.shdr.solfege-h{width:280px;flex:0 0 280px;background:#5E3A96}
 .shdr.topic-h{width:410px;flex:0 0 410px;background:var(--pm)}
 
 .sheet-body-row{display:flex;align-items:stretch;gap:6px}
@@ -79,10 +80,17 @@ main{width:100%;margin:0;padding:12px 16px}
 .date-trigger-btn:hover{background:rgba(255,255,255,.24);border-color:#fff}
 .hidden-date-picker{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;bottom:0;left:50%}
 
-.sheet-grade-col{width:88px;flex:0 0 88px;min-height:76px;background:var(--p);border:2px solid #351460;border-radius:12px;padding:7px 5px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.sheet-grade-col{width:96px;flex:0 0 96px;min-height:76px;background:var(--p);border:2px solid #351460;border-radius:12px;padding:7px 5px;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
 .sheet-grade-col .g-lbl{font-size:12px;opacity:.85}
-.sheet-grade-col .g-val{font-size:14px;font-weight:700;background:#fff;color:var(--p);border-radius:8px;padding:4px 6px;min-width:54px;text-align:center}
-.sheet-grade-col select{background:#fff;color:var(--p);border:1.5px solid var(--line);border-radius:8px;padding:4px 5px;min-height:34px;font-size:13px;font-weight:700;text-align:center}
+.sheet-grade-col .g-val{font-size:14px;font-weight:700;background:#fff;color:var(--p);border-radius:8px;padding:4px 8px;min-width:60px;text-align:center}
+.grade-select-wrap{position:relative;width:100%;display:flex;align-items:center;justify-content:center}
+.grade-display-btn{width:100%;min-height:34px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--p);padding:4px 6px;font-size:13px;font-weight:700;text-align:center;line-height:1.25}
+.grade-hidden-select{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:15px}
+
+.sheet-solfege-col{width:280px;flex:0 0 280px;min-height:76px;background:#EFE8FA;border:2px solid #5E3A96;border-radius:12px;padding:6px;display:flex;flex-direction:column;align-items:stretch}
+.solfege-inner-pair{flex:1;height:100%;display:flex;align-items:stretch;gap:6px}
+.solfege-msg-box{flex:0 0 calc(34% - 3px);width:calc(34% - 3px);min-height:60px;background:#5E3A96;border:1.5px solid var(--p);border-radius:8px;padding:4px;display:flex;align-items:stretch}
+.solfege-cmt-box{flex:0 0 calc(66% - 3px);width:calc(66% - 3px);min-height:60px;background:#fff;border:1.5px solid var(--pm);border-radius:8px;padding:4px;display:flex;align-items:stretch}
 
 .sheet-parts-stack{flex:1;display:flex;flex-direction:column;gap:6px}
 .sheet-part-row{flex:1;display:flex;align-items:stretch;gap:6px}
@@ -91,12 +99,12 @@ main{width:100%;margin:0;padding:12px 16px}
 .msg-box{flex:0 0 calc(30% - 3px);width:calc(30% - 3px);height:100%;min-height:76px;background:var(--pm);border:2px solid var(--p);border-radius:10px;padding:6px;display:flex;align-items:stretch}
 .cmt-box{flex:0 0 calc(70% - 3px);width:calc(70% - 3px);height:100%;min-height:76px;background:var(--pl);border:2px solid var(--pm);border-radius:10px;padding:6px;display:flex;align-items:stretch}
 
-.cell-input{width:100%;height:100%;min-height:60px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:6px 8px;font-size:14px;font-family:inherit}
+.cell-input{width:100%;height:100%;min-height:52px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:14px;font-family:inherit}
 .cell-input:focus{outline:2px solid var(--p);border-color:var(--p)}
-.cell-cmt-input{width:100%;height:100%;min-height:60px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:6px 8px;font-size:14px;font-family:inherit;resize:none;line-height:1.35}
+.cell-cmt-input{width:100%;height:100%;min-height:52px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:14px;font-family:inherit;resize:none;line-height:1.35}
 .cell-cmt-input:focus{outline:2px solid var(--p);border-color:var(--p)}
 
-.view-box{width:100%;height:100%;min-height:60px;border:1.5px solid var(--line);border-radius:8px;background:#fff;color:var(--text);padding:6px 8px;font-size:14px;line-height:1.35;white-space:pre-wrap;word-break:break-word;display:flex;align-items:flex-start}
+.view-box{width:100%;height:100%;min-height:52px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:14px;line-height:1.35;white-space:pre-wrap;word-break:break-word;display:flex;align-items:flex-start}
 .view-box.empty-txt{color:#9E94AA;font-style:italic}
 
 .part-act-box{background:var(--pll);border:2px solid var(--pm);border-radius:12px;padding:4px 6px;display:inline-flex;align-items:center;gap:5px;align-self:center}
@@ -177,14 +185,14 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
   .sheet-toolbar{margin-bottom:6px}
   .sheet-board{gap:4px}
   .shdr{padding:4px 8px;font-size:13px}
-  .sheet-date-col,.sheet-grade-col,.msg-box,.cmt-box{min-height:68px}
+  .sheet-date-col,.sheet-grade-col,.sheet-solfege-col,.msg-box,.cmt-box{min-height:68px}
   .sheet-date-col{padding:6px 6px;gap:3px}
   .date-trigger-btn{padding:5px 4px;font-size:13px}
   .sheet-grade-col{padding:6px 5px;gap:3px}
-  .sheet-grade-col select{min-height:32px;padding:2px 4px;font-size:12px}
+  .grade-display-btn{min-height:32px;padding:2px 4px;font-size:12px}
   .sheet-parts-stack{gap:4px}
   .msg-box,.cmt-box{padding:4px 5px}
-  .cell-input,.cell-cmt-input,.view-box{min-height:54px;padding:4px 7px;font-size:13px}
+  .cell-input,.cell-cmt-input,.view-box{min-height:48px;padding:4px 7px;font-size:13px}
   .part-act-box{padding:3px 6px}
   .p-ico{width:30px;height:30px}
   .part-add-line-wrap{margin-top:1px}
@@ -199,7 +207,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.024';
+var APP_VERSION = 'v. 1.025';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -217,7 +225,7 @@ var IC = {
 /* ================= ค่าคงที่ ================= */
 var DAYS = ['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'];
 var TH_MONTHS_SHORT = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-var GRADES = ['Pre grade','Pre grade 13','13','12','11','10','9','8','7','6','5','4','3'];
+var GRADES = ['Pre Grade','Pre Grade 13','13','12','11','10','9','8','7','6','5','4','3'];
 var TOPICS = [['scale','Scale'],['exercise','Exercise'],['repertoire','Repertoire']];
 
 /* ================= ตัวเชื่อมข้อมูล Google Apps Script Web App ================= */
@@ -286,6 +294,26 @@ function fmtDate(s){
   var beYear = +m[1] + 543;
   var monLabel = TH_MONTHS_SHORT[monIdx] || m[2];
   return dayNum + ' ' + monLabel + ' ' + beYear;
+}
+
+function normalizeGradeValue(g){
+  var raw = String(g || '').trim();
+  var lower = raw.toLowerCase();
+  if(lower === 'pre grade' || lower === 'pregrade' || lower === 'pg') return 'Pre Grade';
+  if(lower === 'pre grade 13' || lower === 'pregrade 13' || lower === 'pregrade13' || lower === 'p13') return 'Pre Grade 13';
+  return raw || '13';
+}
+
+function compactGradeLabel(g){
+  var norm = normalizeGradeValue(g);
+  if(norm === 'Pre Grade') return 'PG';
+  if(norm === 'Pre Grade 13') return 'P13';
+  return norm;
+}
+
+function isSolfegeGrade(g){
+  var norm = normalizeGradeValue(g);
+  return norm === 'Pre Grade' || norm === 'Pre Grade 13';
 }
 
 function getRecordKey(rec, fallbackIdx){
@@ -375,6 +403,7 @@ function createNewRecordForm(){
     id: '',
     date: today(),
     grade: '13',
+    solfege: { text:'', comment:'' },
     parts: [blankPartItem()]
   };
 }
@@ -382,13 +411,31 @@ function cloneRecordForm(rec){
   return {
     id: rec.id || '',
     date: rec.date,
-    grade: rec.grade,
+    grade: normalizeGradeValue(rec.grade),
+    solfege: {
+      text: (rec.solfege && rec.solfege.text) || '',
+      comment: (rec.solfege && rec.solfege.comment) || ''
+    },
     parts: (rec.parts || [blankPartItem()]).map(clonePartItem)
   };
 }
 
 function formToSheetItems(rec){
   var rows = [];
+  var gradeNorm = normalizeGradeValue(rec.grade);
+  if(isSolfegeGrade(gradeNorm) && rec.solfege){
+    var sText = String(rec.solfege.text || '').trim();
+    var sCmt = String(rec.solfege.comment || '').trim();
+    if(sText !== '' || sCmt !== ''){
+      rows.push({
+        part: 'Part 1',
+        topic: 'Solfège',
+        sub: sText,
+        comment: sCmt,
+        hw: false
+      });
+    }
+  }
   (rec.parts || []).forEach(function(part, idx){
     var partLabel = 'Part ' + (idx + 1);
     TOPICS.forEach(function(t){
@@ -410,13 +457,19 @@ function formToSheetItems(rec){
 
 function lessonDataToForm(lessonObj){
   var partMap = {}, partOrder = [];
+  var solfegeData = { text:'', comment:'' };
   (lessonObj.items || []).forEach(function(it){
+    var topicLower = String(it.topic || '').trim().toLowerCase();
+    if(topicLower === 'solfege' || topicLower === 'solfège'){
+      if(!solfegeData.text && it.sub) solfegeData.text = String(it.sub || '');
+      if(!solfegeData.comment && it.comment) solfegeData.comment = String(it.comment || '');
+      return;
+    }
     var pKey = String(it.part || 'Part 1');
     if(!partMap[pKey]){
       partMap[pKey] = blankPartItem();
       partOrder.push(pKey);
     }
-    var topicLower = String(it.topic || '').toLowerCase();
     if(topicLower === 'scale' || topicLower === 'exercise' || topicLower === 'repertoire'){
       partMap[pKey][topicLower].text = String(it.sub || '');
       partMap[pKey][topicLower].comment = String(it.comment || '');
@@ -426,7 +479,8 @@ function lessonDataToForm(lessonObj){
   return {
     id: String(lessonObj.id || ''),
     date: String(lessonObj.date || today()),
-    grade: String(lessonObj.grade || '13'),
+    grade: normalizeGradeValue(lessonObj.grade || '13'),
+    solfege: solfegeData,
     parts: parts
   };
 }
@@ -481,7 +535,7 @@ function saveRecordForm(recObj, isNewSlot){
     id: recObj.id || undefined,
     studentId: S.student.id,
     date: recObj.date,
-    grade: recObj.grade,
+    grade: normalizeGradeValue(recObj.grade),
     items: formToSheetItems(recObj)
   };
   busy(true);
@@ -583,7 +637,7 @@ function loadStudents(){
 function loadStudentLessons(studentId){
   return api('getLessons', studentId).then(function(list){
     var summaries = (list || []).map(function(l){
-      return { id: String(l.id), date: String(l.date), grade: String(l.grade) };
+      return { id: String(l.id), date: String(l.date), grade: normalizeGradeValue(l.grade) };
     }).sort(compareLessonAsc);
 
     if(!summaries.length){
@@ -599,6 +653,7 @@ function loadStudentLessons(studentId){
           id: item.id,
           date: item.date,
           grade: item.grade,
+          solfege: { text:'', comment:'' },
           parts: [blankPartItem()]
         };
       });
@@ -694,10 +749,11 @@ function renderHome(){
   $app.innerHTML=html+'</main>';
 }
 
-function renderRecordHeaderRow(){
+function renderRecordHeaderRow(showSolfege){
   return '<div class="sheet-hdr-row">'+
     '<div class="sheet-hdr-spacer"></div>'+
     '<div class="shdr grade-h">เกรด</div>'+
+    (showSolfege ? '<div class="shdr solfege-h">Solfège</div>' : '')+
     '<div class="shdr topic-h">Scale</div>'+
     '<div class="shdr topic-h">Exercise</div>'+
     '<div class="shdr topic-h">Repertoire</div>'+
@@ -710,6 +766,9 @@ function renderEditableRecordCard(rec, opts){
   var recKey = String(opts && opts.recKey || '');
   var pickerId = isNew ? 'rec-date-picker-new' : ('rec-date-picker-' + recKey);
   var canCopyPart = rec.parts.length >= 2;
+  var gradeNorm = normalizeGradeValue(rec.grade);
+  var hasSolfege = isSolfegeGrade(gradeNorm);
+  var solf = rec.solfege || { text:'', comment:'' };
 
   var html = '<div class="opened-record-card">';
   html += '<div class="sheet-toolbar">'+
@@ -728,10 +787,22 @@ function renderEditableRecordCard(rec, opts){
 
   html += '<div class="sheet-grade-col">'+
     '<span class="g-lbl">เกรด</span>'+
-    '<select data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-rec="grade">'+
-      GRADES.map(function(g){ return '<option'+(g===rec.grade?' selected':'')+'>'+g+'</option>'; }).join('')+
-    '</select>'+
+    '<div class="grade-select-wrap">'+
+      '<button type="button" class="grade-display-btn" tabindex="-1" title="กดเพื่อเลือกเกรด">'+esc(compactGradeLabel(gradeNorm))+'</button>'+
+      '<select class="grade-hidden-select" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-rec="grade" aria-label="เกรด">'+
+        GRADES.map(function(g){ return '<option value="'+esc(g)+'"'+(g===gradeNorm?' selected':'')+'>'+esc(g)+'</option>'; }).join('')+
+      '</select>'+
+    '</div>'+
   '</div>';
+
+  if(hasSolfege){
+    html += '<div class="sheet-solfege-col">'+
+      '<div class="solfege-inner-pair">'+
+        '<div class="solfege-msg-box"><input type="text" class="cell-input" placeholder="ข้อความ" value="'+esc(solf.text)+'" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-solfege="text"></div>'+
+        '<div class="solfege-cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-solfege="comment">'+esc(solf.comment)+'</textarea></div>'+
+      '</div>'+
+    '</div>';
+  }
 
   html += '<div class="sheet-parts-stack">';
   rec.parts.forEach(function(part, pIdx){
@@ -776,6 +847,12 @@ function renderEditableRecordCard(rec, opts){
 
 /* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่ม แก้ไข -> Copy -> ลบ -> ปิด */
 function renderReadOnlyRecordCard(rec, recKey){
+  var gradeNorm = normalizeGradeValue(rec.grade);
+  var hasSolfege = isSolfegeGrade(gradeNorm);
+  var solf = rec.solfege || { text:'', comment:'' };
+  var sTxt = String(solf.text || '');
+  var sCmt = String(solf.comment || '');
+
   var html = '<div class="opened-record-card"><div class="sheet-board"><div class="sheet-body-row">';
 
   html += '<div class="sheet-date-col">'+
@@ -785,8 +862,17 @@ function renderReadOnlyRecordCard(rec, recKey){
 
   html += '<div class="sheet-grade-col">'+
     '<span class="g-lbl">เกรด</span>'+
-    '<span class="g-val">'+esc(rec.grade)+'</span>'+
+    '<span class="g-val">'+esc(compactGradeLabel(gradeNorm))+'</span>'+
   '</div>';
+
+  if(hasSolfege){
+    html += '<div class="sheet-solfege-col">'+
+      '<div class="solfege-inner-pair">'+
+        '<div class="solfege-msg-box"><div class="view-box'+(sTxt.trim()?'':' empty-txt')+'">'+(sTxt.trim()?esc(sTxt):'-')+'</div></div>'+
+        '<div class="solfege-cmt-box"><div class="view-box'+(sCmt.trim()?'':' empty-txt')+'">'+(sCmt.trim()?esc(sCmt):'-')+'</div></div>'+
+      '</div>'+
+    '</div>';
+  }
 
   html += '<div class="sheet-parts-stack">';
   rec.parts.forEach(function(part, pIdx){
@@ -837,7 +923,7 @@ function renderStudent(){
     '</div>';
   }
 
-  /* รวบหัวข้อคอลัมน์ (เกรด, Scale, Exercise, Repertoire) ไว้ด้านบนสุดเพียงแถวเดียวเสมอ */
+  /* รวบหัวข้อคอลัมน์ (เกรด, [Solfège], Scale, Exercise, Repertoire) ไว้ด้านบนสุดเพียงแถวเดียวเสมอ */
   var openedRecords = [];
   S.openedKeys.forEach(function(k){
     for(var i = 0; i < S.savedRecords.length; i++){
@@ -849,8 +935,11 @@ function renderStudent(){
   });
 
   if(openedRecords.length || S.newRecordForm){
+    var anySolfege = openedRecords.some(function(entry){ return isSolfegeGrade(entry.rec.grade); }) ||
+      Boolean(S.newRecordForm && isSolfegeGrade(S.newRecordForm.grade));
+
     html += '<div class="shared-sheet-panel"><div class="opened-records-stack">';
-    html += renderRecordHeaderRow();
+    html += renderRecordHeaderRow(anySolfege);
 
     openedRecords.forEach(function(entry){
       var isEditing = Boolean(S.editingKeys[entry.key]);
@@ -991,6 +1080,11 @@ document.addEventListener('input',function(e){
     if(triggerBtn) triggerBtn.textContent = fmtDate(rec.date);
     return;
   }
+  if(el.dataset.solfege){
+    if(!rec.solfege) rec.solfege = { text:'', comment:'' };
+    rec.solfege[el.dataset.solfege] = el.value;
+    return;
+  }
   if(el.dataset.p !== undefined && el.dataset.t && el.dataset.f){
     var part = rec.parts[+el.dataset.p];
     if(part && part[el.dataset.t]){
@@ -1014,7 +1108,16 @@ document.addEventListener('change',function(e){
     return;
   }
   if(el.dataset.rec==='grade'){
-    rec.grade = el.value;
+    var nextGrade = normalizeGradeValue(el.value);
+    var prevHasSolf = isSolfegeGrade(rec.grade);
+    var nextHasSolf = isSolfegeGrade(nextGrade);
+    rec.grade = nextGrade;
+    if(prevHasSolf !== nextHasSolf){
+      render();
+    } else {
+      var btn = el.parentElement && el.parentElement.querySelector('.grade-display-btn');
+      if(btn) btn.textContent = compactGradeLabel(nextGrade);
+    }
   }
 });
 
