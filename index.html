@@ -87,12 +87,38 @@ main{width:100%;margin:0;padding:12px 16px}
 .solfege-msg-box{flex:0 0 84px;width:84px;min-height:56px;background:#5E3A96;border:1.5px solid var(--p);border-radius:8px;padding:4px;display:flex;align-items:stretch}
 .solfege-cmt-box{flex:1;min-width:0;min-height:56px;background:#fff;border:1.5px solid var(--pm);border-radius:8px;padding:4px;display:flex;align-items:stretch}
 
-.sheet-parts-stack{flex:1;display:flex;flex-direction:column;gap:6px}
-.sheet-part-row{flex:1;display:flex;align-items:stretch;gap:6px}
+.sheet-parts-stack{flex:1;display:flex;flex-direction:column;gap:8px}
+.sheet-part-row{display:flex;align-items:stretch;gap:6px}
 
-.topic-pair{width:370px;flex:0 0 370px;display:flex;align-items:stretch;gap:6px}
-.msg-box{flex:0 0 98px;width:98px;height:100%;min-height:72px;background:var(--pm);border:2px solid var(--p);border-radius:10px;padding:5px;display:flex;align-items:stretch}
-.cmt-box{flex:1;min-width:0;height:100%;min-height:72px;background:var(--pl);border:2px solid var(--pm);border-radius:10px;padding:5px;display:flex;align-items:stretch}
+.topic-col{width:370px;flex:0 0 370px;display:flex;flex-direction:column;justify-content:space-between;gap:6px;position:relative;padding-bottom:8px}
+.topic-sub-stack{flex:1;display:flex;flex-direction:column;gap:6px}
+.topic-pair{flex:1;width:100%;display:flex;align-items:stretch;gap:6px}
+.msg-box{flex:0 0 98px;width:98px;min-height:72px;background:var(--pm);border:2px solid var(--p);border-radius:10px;padding:5px;display:flex;align-items:stretch}
+.cmt-box{flex:1;min-width:0;min-height:72px;background:var(--pl);border:2px solid var(--pm);border-radius:10px;padding:5px;display:flex;align-items:stretch}
+
+/* ปุ่มวงกลม + ย่อยระหว่างด้านล่างช่อง "ข้อความ" และ "คอมเม้นท์" (เฉพาะ Exercise และ Repertoire ในโหมดแก้ไข) */
+.sub-add-circle{
+  position:absolute;
+  left:104px;
+  bottom:-2px;
+  transform:translateX(-50%);
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:1.5px solid var(--p);
+  background:#fff;
+  color:var(--p);
+  padding:0;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  z-index:3;
+  box-shadow:0 1px 4px rgba(75,33,130,.18);
+  transition:.12s ease;
+}
+.sub-add-circle svg{width:12px;height:12px}
+.sub-add-circle:hover{background:var(--p);color:#fff}
+.sub-add-circle:active{transform:translateX(-50%) scale(.92)}
 
 .cell-input{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:13px;font-family:inherit;text-align:left;resize:none;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
 .cell-input:focus{outline:2px solid var(--p);border-color:var(--p)}
@@ -188,7 +214,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
   .date-trigger-btn{min-height:32px;padding:4px;font-size:12px}
   .sheet-grade-col{padding:5px;gap:3px}
   .grade-display-btn{min-height:32px;padding:2px 4px;font-size:12px}
-  .sheet-parts-stack{gap:4px}
+  .sheet-parts-stack{gap:6px}
   .msg-box,.cmt-box{padding:4px 5px}
   .cell-input,.cell-cmt-input,.view-box{min-height:46px;padding:4px 7px;font-size:13px}
   .part-act-box{padding:3px 5px}
@@ -205,7 +231,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.036';
+var APP_VERSION = 'v. 1.037';
 
 /* ================= โลโก้ YAMAHA สำหรับหน้า Loading ================= */
 var YAMAHA_LOGO_URL = './YAMAHA.png';
@@ -277,10 +303,10 @@ var S = {
   activeDay:{ active:'', archived:'' },
   students:{ active:[], archived:[] },
   student:null,
-  newRecordForm:null,        // ฟอร์มสร้างคาบเรียนใหม่ (หากเปิดอยู่)
-  savedRecords:[],          // ข้อมูลที่บันทึกแล้วทั้งหมด (โหลดทีเดียว เรียงจากเก่าไปใหม่)
-  openedKeys:[],            // รายการ key ของวันที่กำลังเปิดดู/แก้ไขอยู่ (เปิดพร้อมกันได้หลายวัน)
-  editingKeys:{}            // { [key]: true } สำหรับวันที่กำลังอยู่ในโหมดแก้ไข
+  newRecordForm:null,
+  savedRecords:[],
+  openedKeys:[],
+  editingKeys:{}
 };
 var $app = document.getElementById('app'), $layer = document.getElementById('layer');
 
@@ -400,12 +426,12 @@ function syncPartLineToRepertoire(card){
 
   var gradeCol = card.querySelector('.sheet-grade-col');
   var lastRow = card.querySelector('.sheet-part-row:last-child');
-  var lastPair = lastRow && lastRow.querySelector('.topic-pair:last-child');
-  if(!gradeCol || !lastPair) return;
+  var lastCol = lastRow && lastRow.querySelector('.topic-col:last-child');
+  if(!gradeCol || !lastCol) return;
 
   var boardRect = board.getBoundingClientRect();
   var gradeRect = gradeCol.getBoundingClientRect();
-  var repRect = lastPair.getBoundingClientRect();
+  var repRect = lastCol.getBoundingClientRect();
   if(!boardRect.width || !gradeRect.width || !repRect.width) return;
 
   var leftOffset = Math.max(0, Math.round(gradeRect.left - boardRect.left));
@@ -460,19 +486,22 @@ function syncColumnOverflowWidths(){
     if(!board) return;
     var rows = board.querySelectorAll('.sheet-part-row');
     rows.forEach(function(row){
-      var pairs = row.querySelectorAll('.topic-pair');
-      pairs.forEach(function(pair, tIdx){
+      var cols = row.querySelectorAll('.topic-col');
+      cols.forEach(function(col, tIdx){
         if(tIdx > 2) return;
-        var msgBox = pair.querySelector('.msg-box');
-        var cmtBox = pair.querySelector('.cmt-box');
-        var msgCtrl = msgBox && msgBox.querySelector('.cell-input');
-        var cmtCtrl = cmtBox && cmtBox.querySelector('.cell-cmt-input');
-        var neededMsgW = msgCtrl ? (measureLongestTokenWidth(msgCtrl.value) + 26) : 98;
-        var neededCmtW = cmtCtrl ? (measureLongestTokenWidth(cmtCtrl.value) + 26) : 266;
-        var curMsgW = msgBox ? msgBox.offsetWidth : 98;
-        var curCmtW = cmtBox ? cmtBox.offsetWidth : 266;
-        var extra = Math.max(0, (neededMsgW - curMsgW) + (neededCmtW - curCmtW));
-        if(extra > maxExtraTopic[tIdx]) maxExtraTopic[tIdx] = extra;
+        var pairs = col.querySelectorAll('.topic-pair');
+        pairs.forEach(function(pair){
+          var msgBox = pair.querySelector('.msg-box');
+          var cmtBox = pair.querySelector('.cmt-box');
+          var msgCtrl = msgBox && msgBox.querySelector('.cell-input');
+          var cmtCtrl = cmtBox && cmtBox.querySelector('.cell-cmt-input');
+          var neededMsgW = msgCtrl ? (measureLongestTokenWidth(msgCtrl.value) + 26) : 98;
+          var neededCmtW = cmtCtrl ? (measureLongestTokenWidth(cmtCtrl.value) + 26) : 266;
+          var curMsgW = msgBox ? msgBox.offsetWidth : 98;
+          var curCmtW = cmtBox ? cmtBox.offsetWidth : 266;
+          var extra = Math.max(0, (neededMsgW - curMsgW) + (neededCmtW - curCmtW));
+          if(extra > maxExtraTopic[tIdx]) maxExtraTopic[tIdx] = extra;
+        });
       });
     });
 
@@ -537,17 +566,27 @@ function syncColumnOverflowWidths(){
 
     var pCols = card.querySelectorAll('.sheet-part-row');
     pCols.forEach(function(row){
-      var rPairs = row.querySelectorAll('.topic-pair');
-      rPairs.forEach(function(pair, tIdx){
+      var rCols = row.querySelectorAll('.topic-col');
+      rCols.forEach(function(col, tIdx){
         var tw = finalTopicW[tIdx] || baseTopicW;
-        pair.style.width = tw + 'px';
-        pair.style.flexBasis = tw + 'px';
-        var msgBox = pair.querySelector('.msg-box');
-        var msgCtrl = msgBox && msgBox.querySelector('.cell-input');
-        if(msgBox && msgCtrl){
-          var fitMsgW = Math.max(98, measureTextBoxFit(msgCtrl.value, 26));
-          msgBox.style.width = fitMsgW + 'px';
-          msgBox.style.flexBasis = fitMsgW + 'px';
+        col.style.width = tw + 'px';
+        col.style.flexBasis = tw + 'px';
+        var msgBoxes = col.querySelectorAll('.msg-box');
+        var maxFitMsg = 98;
+        msgBoxes.forEach(function(mb){
+          var mc = mb.querySelector('.cell-input');
+          if(mc){
+            var wFit = measureTextBoxFit(mc.value, 26);
+            if(wFit > maxFitMsg) maxFitMsg = wFit;
+          }
+        });
+        msgBoxes.forEach(function(mb){
+          mb.style.width = maxFitMsg + 'px';
+          mb.style.flexBasis = maxFitMsg + 'px';
+        });
+        var subBtn = col.querySelector('.sub-add-circle');
+        if(subBtn){
+          subBtn.style.left = (maxFitMsg + 3) + 'px';
         }
       });
     });
@@ -599,25 +638,35 @@ function confirmBox(msg, okLabel, danger, cancelLabel, cancelFirst){
 }
 
 /* ================= โครงสร้างฟอร์มการบันทึกและแปลงข้อมูลกับ Sheet ================= */
+function blankSubEntry(){
+  return { text:'', comment:'' };
+}
+function cloneSubEntry(e){
+  return { text: (e && e.text) || '', comment: (e && e.comment) || '' };
+}
+function hasSubEntryText(e){
+  return String((e && e.text) || '').trim() !== '' || String((e && e.comment) || '').trim() !== '';
+}
+
 function blankPartItem(){
   return {
-    scale: { text:'', comment:'' },
-    exercise: { text:'', comment:'' },
-    repertoire: { text:'', comment:'' },
+    scale: [blankSubEntry()],
+    exercise: [blankSubEntry()],
+    repertoire: [blankSubEntry()],
     textCleared: false
   };
 }
 function clonePartItem(p){
   return {
-    scale: { text: p.scale.text || '', comment: p.scale.comment || '' },
-    exercise: { text: p.exercise.text || '', comment: p.exercise.comment || '' },
-    repertoire: { text: p.repertoire.text || '', comment: p.repertoire.comment || '' },
+    scale: ((p && p.scale) || [blankSubEntry()]).map(cloneSubEntry),
+    exercise: ((p && p.exercise) || [blankSubEntry()]).map(cloneSubEntry),
+    repertoire: ((p && p.repertoire) || [blankSubEntry()]).map(cloneSubEntry),
     textCleared: false
   };
 }
 function hasAnyTextInPart(p){
-  return [p.scale, p.exercise, p.repertoire].some(function(sec){
-    return String(sec.text || '').trim() !== '' || String(sec.comment || '').trim() !== '';
+  return ['scale', 'exercise', 'repertoire'].some(function(key){
+    return ((p && p[key]) || []).some(hasSubEntryText);
   });
 }
 function createNewRecordForm(){
@@ -662,16 +711,19 @@ function formToSheetItems(rec){
     var partLabel = 'Part ' + (idx + 1);
     TOPICS.forEach(function(t){
       var key = t[0], topicLabel = t[1];
-      var sec = part[key] || { text:'', comment:'' };
-      if(String(sec.text || '').trim() !== '' || String(sec.comment || '').trim() !== ''){
-        rows.push({
-          part: partLabel,
-          topic: topicLabel,
-          sub: String(sec.text || '').trim(),
-          comment: String(sec.comment || '').trim(),
-          hw: false
-        });
-      }
+      var list = Array.isArray(part[key]) ? part[key] : [part[key] || blankSubEntry()];
+      list.forEach(function(sec){
+        if(!sec) return;
+        if(String(sec.text || '').trim() !== '' || String(sec.comment || '').trim() !== ''){
+          rows.push({
+            part: partLabel,
+            topic: topicLabel,
+            sub: String(sec.text || '').trim(),
+            comment: String(sec.comment || '').trim(),
+            hw: false
+          });
+        }
+      });
     });
   });
   return rows;
@@ -693,8 +745,13 @@ function lessonDataToForm(lessonObj){
       partOrder.push(pKey);
     }
     if(topicLower === 'scale' || topicLower === 'exercise' || topicLower === 'repertoire'){
-      partMap[pKey][topicLower].text = String(it.sub || '');
-      partMap[pKey][topicLower].comment = String(it.comment || '');
+      var arr = partMap[pKey][topicLower];
+      var entryObj = { text: String(it.sub || ''), comment: String(it.comment || '') };
+      if(arr.length === 1 && !hasSubEntryText(arr[0])){
+        arr[0] = entryObj;
+      } else {
+        arr.push(entryObj);
+      }
     }
   });
   var parts = partOrder.length ? partOrder.map(function(k){ return partMap[k]; }) : [blankPartItem()];
@@ -1030,11 +1087,23 @@ function renderEditableRecordCard(rec, opts){
     html += '<div class="sheet-part-row">';
     TOPICS.forEach(function(t){
       var key = t[0];
-      var sec = part[key];
-      html += '<div class="topic-pair">'+
-        '<div class="msg-box"><textarea rows="2" class="cell-input" placeholder="ข้อความ" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="text">'+esc(sec.text)+'</textarea></div>'+
-        '<div class="cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="comment">'+esc(sec.comment)+'</textarea></div>'+
-      '</div>';
+      var topicLabel = t[1];
+      var entries = Array.isArray(part[key]) && part[key].length ? part[key] : [blankSubEntry()];
+      var allowSubPlus = (key === 'exercise' || key === 'repertoire');
+
+      html += '<div class="topic-col" data-topic="'+key+'"><div class="topic-sub-stack">';
+      entries.forEach(function(sec, sIdx){
+        html += '<div class="topic-pair">'+
+          '<div class="msg-box"><textarea rows="2" class="cell-input" placeholder="ข้อความ" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-s="'+sIdx+'" data-f="text">'+esc(sec.text)+'</textarea></div>'+
+          '<div class="cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-s="'+sIdx+'" data-f="comment">'+esc(sec.comment)+'</textarea></div>'+
+        '</div>';
+      });
+      html += '</div>';
+
+      if(allowSubPlus){
+        html += '<button type="button" class="sub-add-circle" data-act="add-sub-entry" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" title="เพิ่มรายการย่อยใน '+esc(topicLabel)+'" aria-label="เพิ่มรายการย่อยใน '+esc(topicLabel)+'">'+IC.plus+'</button>';
+      }
+      html += '</div>';
     });
 
     html += '<div class="part-act-box">';
@@ -1067,7 +1136,7 @@ function renderEditableRecordCard(rec, opts){
   return html;
 }
 
-/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว: กล่องเครื่องมืออยู่หลัง Repertoire พร้อมปุ่ม แก้ไข -> Copy -> ลบ -> ปิด */
+/* โหมดเปิดดูข้อมูลที่บันทึกแล้ว */
 function renderReadOnlyRecordCard(rec, recKey, panelHasSolfege){
   var gradeNorm = normalizeGradeValue(rec.grade);
   var hasSolfege = isSolfegeGrade(gradeNorm);
@@ -1101,13 +1170,17 @@ function renderReadOnlyRecordCard(rec, recKey, panelHasSolfege){
     html += '<div class="sheet-part-row">';
     TOPICS.forEach(function(t){
       var key = t[0];
-      var sec = part[key] || { text:'', comment:'' };
-      var txtVal = String(sec.text || '');
-      var cmtVal = String(sec.comment || '');
-      html += '<div class="topic-pair">'+
-        '<div class="msg-box"><div class="view-box'+(txtVal.trim()?'':' empty-txt')+'">'+(txtVal.trim()?esc(txtVal):'-')+'</div></div>'+
-        '<div class="cmt-box"><div class="view-box'+(cmtVal.trim()?'':' empty-txt')+'">'+(cmtVal.trim()?esc(cmtVal):'-')+'</div></div>'+
-      '</div>';
+      var entries = Array.isArray(part[key]) && part[key].length ? part[key] : [blankSubEntry()];
+      html += '<div class="topic-col"><div class="topic-sub-stack">';
+      entries.forEach(function(sec){
+        var txtVal = String((sec && sec.text) || '');
+        var cmtVal = String((sec && sec.comment) || '');
+        html += '<div class="topic-pair">'+
+          '<div class="msg-box"><div class="view-box'+(txtVal.trim()?'':' empty-txt')+'">'+(txtVal.trim()?esc(txtVal):'-')+'</div></div>'+
+          '<div class="cmt-box"><div class="view-box'+(cmtVal.trim()?'':' empty-txt')+'">'+(cmtVal.trim()?esc(cmtVal):'-')+'</div></div>'+
+        '</div>';
+      });
+      html += '</div></div>';
     });
 
     if(pIdx === 0){
@@ -1134,7 +1207,6 @@ function renderStudent(){
     '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+'</small><span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
   '</header><main>';
 
-  /* ปุ่มวันที่ที่บันทึกแล้ว (เรียงเป็น 1 คอลัมน์แนวตั้ง จากเก่าไปใหม่ กดแล้วแสดงทันทีโดยไม่โหลดใหม่) */
   if(S.savedRecords.length){
     html += '<div class="collapsed-date-list">'+
       S.savedRecords.map(function(item, idx){
@@ -1145,7 +1217,6 @@ function renderStudent(){
     '</div>';
   }
 
-  /* รวบหัวข้อคอลัมน์ (เกรด, [Solfège], Scale, Exercise, Repertoire) ไว้ด้านบนสุดเพียงแถวเดียวเสมอ */
   var openedRecords = [];
   S.openedKeys.forEach(function(k){
     for(var i = 0; i < S.savedRecords.length; i++){
@@ -1178,7 +1249,6 @@ function renderStudent(){
     html += '</div></div>';
   }
 
-  /* ปุ่มเพิ่มช่องบันทึก */
   if(!S.newRecordForm){
     if(!S.savedRecords.length && !openedRecords.length){
       html += '<div class="center-action-wrap">'+
@@ -1313,8 +1383,9 @@ document.addEventListener('input',function(e){
   }
   if(el.dataset.p !== undefined && el.dataset.t && el.dataset.f){
     var part = rec.parts[+el.dataset.p];
-    if(part && part[el.dataset.t]){
-      part[el.dataset.t][el.dataset.f] = el.value;
+    var subIdx = +(el.dataset.s || 0);
+    if(part && Array.isArray(part[el.dataset.t]) && part[el.dataset.t][subIdx]){
+      part[el.dataset.t][subIdx][el.dataset.f] = el.value;
       if(hasAnyTextInPart(part)) part.textCleared = false;
     }
   }
@@ -1416,6 +1487,17 @@ document.addEventListener('click',function(e){
     case 'copy-saved-record': copySavedRecordToNewSlot(d.key); break;
     case 'delete-saved-record': deleteSavedRecord(d.key); break;
     case 'close-saved-record': closeSavedRecord(d.key); break;
+    case 'add-sub-entry':
+      var subRec = resolveTargetRecord(d.scope, d.key);
+      if(!subRec) return;
+      var subPart = subRec.parts[+d.p];
+      var subTopicKey = d.t;
+      if(!subPart || (subTopicKey !== 'exercise' && subTopicKey !== 'repertoire')) return;
+      if(!Array.isArray(subPart[subTopicKey])) subPart[subTopicKey] = [blankSubEntry()];
+      subPart[subTopicKey].push(blankSubEntry());
+      subPart.textCleared = false;
+      render();
+      break;
     case 'add-part-slot':
       var addRec = resolveTargetRecord(d.scope, d.key);
       if(!addRec) return;
@@ -1441,9 +1523,9 @@ document.addEventListener('click',function(e){
       var isPart2OrMore = pIdxDel >= 1;
 
       if(hasAnyTextInPart(targetPart)){
-        targetPart.scale = { text:'', comment:'' };
-        targetPart.exercise = { text:'', comment:'' };
-        targetPart.repertoire = { text:'', comment:'' };
+        targetPart.scale = [blankSubEntry()];
+        targetPart.exercise = [blankSubEntry()];
+        targetPart.repertoire = [blankSubEntry()];
         targetPart.textCleared = true;
         render();
         toast(isPart2OrMore ? 'ลบข้อความในช่องแล้ว กดถังขยะอีกครั้งเพื่อลบพาร์ท' : 'ลบการบันทึกในช่องนี้แล้ว');
@@ -1456,9 +1538,9 @@ document.addEventListener('click',function(e){
         render();
         toast('กดถังขยะอีกครั้งเพื่อลบพาร์ท');
       } else {
-        targetPart.scale = { text:'', comment:'' };
-        targetPart.exercise = { text:'', comment:'' };
-        targetPart.repertoire = { text:'', comment:'' };
+        targetPart.scale = [blankSubEntry()];
+        targetPart.exercise = [blankSubEntry()];
+        targetPart.repertoire = [blankSubEntry()];
         render();
         toast('ลบการบันทึกในช่องนี้แล้ว');
       }
