@@ -94,12 +94,12 @@ main{width:100%;margin:0;padding:12px 16px}
 .msg-box{flex:0 0 98px;width:98px;height:100%;min-height:72px;background:var(--pm);border:2px solid var(--p);border-radius:10px;padding:5px;display:flex;align-items:stretch}
 .cmt-box{flex:1;min-width:0;height:100%;min-height:72px;background:var(--pl);border:2px solid var(--pm);border-radius:10px;padding:5px;display:flex;align-items:stretch}
 
-.cell-input{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 6px;font-size:13px;font-family:inherit}
+.cell-input{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:13px;font-family:inherit;text-align:left;resize:none;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
 .cell-input:focus{outline:2px solid var(--p);border-color:var(--p)}
-.cell-cmt-input{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:13px;font-family:inherit;resize:none;line-height:1.35}
+.cell-cmt-input{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:13px;font-family:inherit;resize:none;text-align:left;line-height:1.35;white-space:pre-wrap;word-break:break-word;overflow-wrap:break-word}
 .cell-cmt-input:focus{outline:2px solid var(--p);border-color:var(--p)}
 
-.view-box{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 6px;font-size:13px;line-height:1.35;white-space:pre-wrap;word-break:break-word;display:flex;align-items:flex-start}
+.view-box{width:100%;height:100%;min-height:50px;border:1.5px solid var(--line);border-radius:7px;background:#fff;color:var(--text);padding:5px 7px;font-size:13px;line-height:1.35;white-space:pre-wrap;word-break:break-word;text-align:left;display:flex;align-items:center;justify-content:flex-start}
 .view-box.empty-txt{color:#9E94AA;font-style:italic}
 
 .part-act-box{background:var(--pll);border:2px solid var(--pm);border-radius:12px;padding:4px 6px;display:inline-flex;align-items:center;gap:5px;align-self:center}
@@ -191,7 +191,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
   .grade-display-btn{min-height:32px;padding:2px 4px;font-size:12px}
   .sheet-parts-stack{gap:4px}
   .msg-box,.cmt-box{padding:4px 5px}
-  .cell-input,.cell-cmt-input,.view-box{min-height:46px;padding:4px 6px;font-size:13px}
+  .cell-input,.cell-cmt-input,.view-box{min-height:46px;padding:4px 7px;font-size:13px}
   .part-act-box{padding:3px 5px}
   .p-ico,.save{width:28px;height:28px}
   .part-add-line-wrap{margin-top:1px}
@@ -206,7 +206,7 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.033';
+var APP_VERSION = 'v. 1.035';
 
 /* ================= โลโก้ YAMAHA สำหรับหน้า Loading ================= */
 var YAMAHA_LOGO_URL = './YAMAHA.png';
@@ -349,6 +349,204 @@ function compareStudents(a, b){
   var cmpName = String(a.name||'').localeCompare(String(b.name||''), 'th');
   if(cmpName !== 0) return cmpName;
   return String(a.id||'').localeCompare(String(b.id||''), 'th');
+}
+
+function syncTextareaVerticalCenter(el){
+  if(!el || !el.classList || (!el.classList.contains('cell-cmt-input') && !el.classList.contains('cell-input'))) return;
+  var cs = window.getComputedStyle(el);
+  var sidePad = parseFloat(cs.paddingLeft) || 7;
+  var minPad = Math.min(5, parseFloat(cs.paddingBottom) || 5);
+  var borderV = (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0);
+  var innerH = el.clientHeight - borderV;
+  if(innerH <= 0) return;
+
+  el.style.paddingTop = minPad + 'px';
+  el.style.paddingBottom = minPad + 'px';
+  var contentH = el.scrollHeight - minPad * 2 - borderV;
+  var freeSpace = innerH - contentH;
+
+  if(freeSpace > minPad * 2){
+    var topPad = Math.round(freeSpace / 2);
+    var botPad = Math.max(minPad, Math.round(freeSpace - topPad));
+    el.style.paddingTop = topPad + 'px';
+    el.style.paddingBottom = botPad + 'px';
+  } else {
+    el.style.paddingTop = minPad + 'px';
+    el.style.paddingBottom = minPad + 'px';
+  }
+  el.style.paddingLeft = sidePad + 'px';
+  el.style.paddingRight = sidePad + 'px';
+}
+
+function syncColumnOverflowWidths(){
+  var stack = document.querySelector('.opened-records-stack');
+  if(!stack) return;
+  var hdrRow = stack.querySelector('.sheet-hdr-row');
+  var cards = stack.querySelectorAll('.opened-record-card');
+  if(!cards.length) return;
+
+  var baseTopicW = 370;
+  var baseSolfegeW = 260;
+  var maxExtraTopic = [0, 0, 0];
+  var maxExtraSolfege = 0;
+
+  var probe = document.createElement('span');
+  probe.style.position = 'fixed';
+  probe.style.visibility = 'hidden';
+  probe.style.pointerEvents = 'none';
+  probe.style.whiteSpace = 'pre';
+  probe.style.fontFamily = "'Noto Sans Thai',system-ui,sans-serif";
+  probe.style.fontSize = '13px';
+  document.body.appendChild(probe);
+
+  function measureLongestTokenWidth(val){
+    var lines = String(val || '').split(/\r?\n/);
+    var maxW = 0;
+    for(var i = 0; i < lines.length; i++){
+      var words = lines[i].split(/\s+/);
+      for(var j = 0; j < words.length; j++){
+        var token = words[j];
+        if(!token) continue;
+        probe.textContent = token;
+        var w = probe.getBoundingClientRect().width;
+        if(w > maxW) maxW = w;
+      }
+    }
+    return maxW;
+  }
+
+  cards.forEach(function(card){
+    var board = card.querySelector('.sheet-board');
+    if(!board) return;
+    var rows = board.querySelectorAll('.sheet-part-row');
+    rows.forEach(function(row){
+      var pairs = row.querySelectorAll('.topic-pair');
+      pairs.forEach(function(pair, tIdx){
+        if(tIdx > 2) return;
+        var msgBox = pair.querySelector('.msg-box');
+        var cmtBox = pair.querySelector('.cmt-box');
+        var msgCtrl = msgBox && msgBox.querySelector('.cell-input');
+        var cmtCtrl = cmtBox && cmtBox.querySelector('.cell-cmt-input');
+        var neededMsgW = msgCtrl ? (measureLongestTokenWidth(msgCtrl.value) + 26) : 98;
+        var neededCmtW = cmtCtrl ? (measureLongestTokenWidth(cmtCtrl.value) + 26) : 266;
+        var curMsgW = msgBox ? msgBox.offsetWidth : 98;
+        var curCmtW = cmtBox ? cmtBox.offsetWidth : 266;
+        var extra = Math.max(0, (neededMsgW - curMsgW) + (neededCmtW - curCmtW));
+        if(extra > maxExtraTopic[tIdx]) maxExtraTopic[tIdx] = extra;
+      });
+    });
+
+    var solfCol = card.querySelector('.sheet-solfege-col');
+    if(solfCol){
+      var sMsgCtrl = solfCol.querySelector('[data-solfege="text"]');
+      var sCmtCtrl = solfCol.querySelector('[data-solfege="comment"]');
+      var neededSMsg = sMsgCtrl ? (measureLongestTokenWidth(sMsgCtrl.value) + 24) : 84;
+      var neededSCmt = sCmtCtrl ? (measureLongestTokenWidth(sCmtCtrl.value) + 24) : 170;
+      var sMsgBox = solfCol.querySelector('.solfege-msg-box');
+      var sCmtBox = solfCol.querySelector('.solfege-cmt-box');
+      var curSMsg = sMsgBox ? sMsgBox.offsetWidth : 84;
+      var curSCmt = sCmtBox ? sCmtBox.offsetWidth : 170;
+      var sExtra = Math.max(0, (neededSMsg - curSMsg) + (neededSCmt - curSCmt));
+      if(sExtra > maxExtraSolfege) maxExtraSolfege = sExtra;
+    }
+  });
+
+  probe.remove();
+
+  var finalTopicW = [
+    baseTopicW + maxExtraTopic[0],
+    baseTopicW + maxExtraTopic[1],
+    baseTopicW + maxExtraTopic[2]
+  ];
+  var hasSolfCol = Boolean(stack.querySelector('.sheet-solfege-col, .sheet-solfege-spacer'));
+  var finalSolfegeW = baseSolfegeW + maxExtraSolfege;
+
+  if(hdrRow){
+    var ths = hdrRow.querySelectorAll('.shdr.topic-h');
+    ths.forEach(function(th, idx){
+      if(finalTopicW[idx] !== undefined){
+        th.style.width = finalTopicW[idx] + 'px';
+        th.style.flexBasis = finalTopicW[idx] + 'px';
+      }
+    });
+    var sh = hdrRow.querySelector('.shdr.solfege-h');
+    if(sh && hasSolfCol){
+      sh.style.width = finalSolfegeW + 'px';
+      sh.style.flexBasis = finalSolfegeW + 'px';
+    }
+  }
+
+  var totalTopicsW = finalTopicW[0] + finalTopicW[1] + finalTopicW[2] + 12;
+  var solfegePartW = hasSolfCol ? (finalSolfegeW + 6) : 0;
+  var lineWrapW = 1110 + solfegePartW + totalTopicsW;
+  var lineWrapMarginLeft = hasSolfCol ? (378 + maxExtraSolfege) : 112;
+
+  cards.forEach(function(card){
+    var solfCol = card.querySelector('.sheet-solfege-col');
+    var solfSpc = card.querySelector('.sheet-solfege-spacer');
+    if(solfCol){
+      solfCol.style.width = finalSolfegeW + 'px';
+      solfCol.style.flexBasis = finalSolfegeW + 'px';
+      var sMsgBox = solfCol.querySelector('.solfege-msg-box');
+      var sMsgCtrl = solfCol.querySelector('[data-solfege="text"]');
+      if(sMsgBox && sMsgCtrl){
+        var neededSMsgW = Math.max(84, measureTextBoxFit(sMsgCtrl.value, 24));
+        sMsgBox.style.width = neededSMsgW + 'px';
+        sMsgBox.style.flexBasis = neededSMsgW + 'px';
+      }
+    }
+    if(solfSpc){
+      solfSpc.style.width = finalSolfegeW + 'px';
+      solfSpc.style.flexBasis = finalSolfegeW + 'px';
+    }
+
+    var pairs = card.querySelectorAll('.sheet-part-row .topic-pair');
+    var pCols = card.querySelectorAll('.sheet-part-row');
+    pCols.forEach(function(row){
+      var rPairs = row.querySelectorAll('.topic-pair');
+      rPairs.forEach(function(pair, tIdx){
+        var tw = finalTopicW[tIdx] || baseTopicW;
+        pair.style.width = tw + 'px';
+        pair.style.flexBasis = tw + 'px';
+        var msgBox = pair.querySelector('.msg-box');
+        var msgCtrl = msgBox && msgBox.querySelector('.cell-input');
+        if(msgBox && msgCtrl){
+          var fitMsgW = Math.max(98, measureTextBoxFit(msgCtrl.value, 26));
+          msgBox.style.width = fitMsgW + 'px';
+          msgBox.style.flexBasis = fitMsgW + 'px';
+        }
+      });
+    });
+    void pairs;
+
+    var lineWrap = card.querySelector('.part-add-line-wrap');
+    if(lineWrap){
+      lineWrap.style.marginLeft = lineWrapMarginLeft + 'px';
+      lineWrap.style.width = lineWrapW + 'px';
+    }
+  });
+}
+
+function measureTextBoxFit(val, padExtra){
+  var s = document.createElement('span');
+  s.style.position = 'fixed';
+  s.style.visibility = 'hidden';
+  s.style.whiteSpace = 'pre';
+  s.style.fontFamily = "'Noto Sans Thai',system-ui,sans-serif";
+  s.style.fontSize = '13px';
+  s.textContent = String(val || '');
+  document.body.appendChild(s);
+  var w = Math.ceil(s.getBoundingClientRect().width) + (padExtra || 24);
+  s.remove();
+  return w;
+}
+
+function syncAllCommentCenters(){
+  syncColumnOverflowWidths();
+  var list = document.querySelectorAll('.cell-cmt-input, .cell-input');
+  for(var i = 0; i < list.length; i++){
+    syncTextareaVerticalCenter(list[i]);
+  }
 }
 
 /* ================= ตัวช่วย UI ================= */
@@ -709,6 +907,7 @@ function openDay(day){ S.activeDay[S.tab] = day; }
 function render(){
   if(S.view==='student' && S.student) renderStudent();
   else renderHome();
+  requestAnimationFrame(syncAllCommentCenters);
 }
 
 function renderStudentCard(s){
@@ -800,7 +999,7 @@ function renderEditableRecordCard(rec, opts){
   if(hasSolfege){
     html += '<div class="sheet-solfege-col">'+
       '<div class="solfege-inner-pair">'+
-        '<div class="solfege-msg-box"><input type="text" class="cell-input" placeholder="ข้อความ" value="'+esc(solf.text)+'" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-solfege="text"></div>'+
+        '<div class="solfege-msg-box"><textarea rows="2" class="cell-input" placeholder="ข้อความ" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-solfege="text">'+esc(solf.text)+'</textarea></div>'+
         '<div class="solfege-cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-solfege="comment">'+esc(solf.comment)+'</textarea></div>'+
       '</div>'+
     '</div>';
@@ -818,7 +1017,7 @@ function renderEditableRecordCard(rec, opts){
       var key = t[0];
       var sec = part[key];
       html += '<div class="topic-pair">'+
-        '<div class="msg-box"><input type="text" class="cell-input" placeholder="ข้อความ" value="'+esc(sec.text)+'" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="text"></div>'+
+        '<div class="msg-box"><textarea rows="2" class="cell-input" placeholder="ข้อความ" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="text">'+esc(sec.text)+'</textarea></div>'+
         '<div class="cmt-box"><textarea rows="2" class="cell-cmt-input" placeholder="คอมเม้นท์" data-scope="'+(isNew?'new':'saved')+'" data-key="'+esc(recKey)+'" data-p="'+pIdx+'" data-t="'+key+'" data-f="comment">'+esc(sec.comment)+'</textarea></div>'+
       '</div>';
     });
@@ -1076,9 +1275,13 @@ function resolveTargetRecord(scope, key){
 }
 
 /* ================= เหตุการณ์ ================= */
+window.addEventListener('resize', syncAllCommentCenters);
+
 document.addEventListener('input',function(e){
   var el=e.target;
   if(!el || !el.dataset) return;
+  syncColumnOverflowWidths();
+  syncTextareaVerticalCenter(el);
   var rec = resolveTargetRecord(el.dataset.scope, el.dataset.key);
   if(!rec) return;
 
