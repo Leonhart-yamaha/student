@@ -62,7 +62,7 @@ main{width:100%;margin:0;padding:12px 16px}
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px}
 
 .sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
-.sheet-hdr-spacer{width:106px;flex:0 0 106px}
+.sheet-hdr-spacer{width:112px;flex:0 0 112px}
 .shdr{border:2px solid var(--p);background:#6A5D7B;color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 8px;text-align:center}
 .shdr.grade-h{width:76px;flex:0 0 76px}
 .shdr.solfege-h{width:260px;flex:0 0 260px;background:#5E3A96}
@@ -113,12 +113,12 @@ main{width:100%;margin:0;padding:12px 16px}
 .p-ico.edit-ico{background:#fff;color:var(--p);border-color:var(--pm)}
 .p-ico.edit-ico:hover{background:var(--pl)}
 .p-ico.close-ico{background:#FDECEA;color:var(--red);border-color:#F5C6C2;font-weight:700;font-size:14px}
-.p-ico.close-ico:hover{background:var(--FADBD8)}
+.p-ico.close-ico:hover{background:#FADBD8}
 .p-step-tag{font-size:11px;font-weight:700;color:var(--red);background:#FFF3E0;border:1px solid #FFCC80;border-radius:6px;padding:2px 6px;white-space:nowrap}
 
 /* เส้นชี้ปุ่ม + วางยาวตั้งแต่ใต้เกรดไปจนสุดขอบขวาของ Repertoire พอดี */
-.part-add-line-wrap{display:flex;align-items:center;gap:0;margin-top:2px;margin-left:106px;width:1234px}
-.part-add-line-wrap.has-solfege{margin-left:372px;width:1500px}
+.part-add-line-wrap{display:flex;align-items:center;gap:0;margin-top:2px;margin-left:112px;width:1228px}
+.part-add-line-wrap.has-solfege{margin-left:378px;width:1494px}
 .part-guide-line{flex:1;height:3px;background:var(--p);border-radius:2px}
 .add-part-circle{width:32px;height:32px;border-radius:50%;border:2px solid var(--p);background:var(--pm);color:#fff;display:inline-flex;align-items:center;justify-content:center;flex:0 0 32px;margin-left:6px;box-shadow:0 2px 6px rgba(75,33,130,.22)}
 .add-part-circle svg{width:17px;height:17px}
@@ -173,8 +173,10 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 .two{display:flex;gap:10px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#2B2433;color:#fff;padding:10px 20px;border-radius:24px;z-index:80;max-width:90vw;font-size:15px}
 .toast.err{background:var(--red)}
-.load{position:fixed;inset:0;background:rgba(255,255,255,.75);z-index:70;display:flex;align-items:center;justify-content:center;color:var(--p);font-weight:700;font-size:18px;gap:12px}
-.spin{width:28px;height:28px;border:4px solid var(--pl);border-top-color:var(--p);border-radius:50%;animation:spin .9s linear infinite}
+.load{position:fixed;inset:0;background:rgba(247,245,250,.86);backdrop-filter:blur(2px);z-index:70;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--p);font-weight:700;font-size:16px;gap:14px}
+.logo-loader-box{position:relative;width:104px;height:104px;display:flex;align-items:center;justify-content:center}
+.logo-loader-ring{position:absolute;inset:0;border-radius:50%;border:4px solid var(--pl);border-top-color:var(--p);border-right-color:var(--pm);animation:spin .95s linear infinite}
+.logo-loader-img{width:70px;height:70px;object-fit:contain;border-radius:50%;background:#fff;padding:6px;box-shadow:0 4px 14px rgba(75,33,130,.14)}
 
 @media (min-width:992px) and (max-height:820px){
   html,body{font-size:14px}
@@ -203,7 +205,24 @@ input:focus,select:focus{outline:2px solid var(--pm);border-color:var(--pm)}
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.029';
+var APP_VERSION = 'v. 1.030';
+
+/* ================= โลโก้ YAMAHA สำหรับหน้า Loading ================= */
+var YAMAHA_LOGO_SVG = '<svg viewBox="0 0 240 240" width="70" height="70" xmlns="http://www.w3.org/2000/svg" aria-label="YAMAHA Logo">' +
+  '<circle cx="120" cy="120" r="108" fill="none" stroke="#4B2182" stroke-width="14"/>' +
+  '<g fill="#4B2182" fill-rule="evenodd">' +
+    '<path d="M120 22 C113 42 108 58 108 66 C108 72 113 76 113 84 L113 106 L127 106 L127 84 C127 76 132 72 132 66 C132 58 127 42 120 22 Z M115 86 L125 86 L125 104 L115 104 Z"/>' +
+    '<path d="M104 86 L104 111 L136 111 L136 86 C136 77 141 72 141 65 L141 63 L148 63 L148 65 C148 75 143 81 143 88 L143 118 L97 118 L97 88 C97 81 92 75 92 65 L92 63 L99 63 L99 65 C99 72 104 77 104 86 Z"/>' +
+    '<path d="M97 124 L143 124 L143 200 L132 200 L132 135 L108 135 L108 200 L97 200 Z"/>' +
+    '<rect x="114" y="140" width="12" height="60"/>' +
+    '<polygon points="62,76 105,101 99,111 56,86"/>' +
+    '<polygon points="46,98 104,131 98,141 40,108"/>' +
+    '<polygon points="178,76 135,101 141,111 184,86"/>' +
+    '<polygon points="194,98 136,131 142,141 200,108"/>' +
+    '<path d="M35 173 C54 164 68 156 76 151 C82 147 86 141 93 137 L101 149 C94 153 87 156 81 160 C73 165 62 174 44 182 C38 185 33 183 32 179 C31 176 32 174 35 173 Z"/>' +
+    '<path d="M205 173 C186 164 172 156 164 151 C158 147 154 141 147 137 L139 149 C146 153 153 156 159 160 C167 165 178 174 196 182 C202 185 207 183 208 179 C209 176 208 174 205 173 Z"/>' +
+  '</g>' +
+'</svg>';
 
 /* ================= ไอคอน ================= */
 var IC = {
@@ -352,7 +371,13 @@ function toast(msg,isErr){
 }
 function busy(on){
   var el=document.getElementById('loading');
-  if(on && !el){ var d=document.createElement('div'); d.id='loading'; d.className='load'; d.innerHTML='<div class="spin"></div>กำลังดำเนินการ…'; document.body.appendChild(d); }
+  if(on && !el){
+    var d=document.createElement('div');
+    d.id='loading';
+    d.className='load';
+    d.innerHTML='<div class="logo-loader-box"><div class="logo-loader-ring" id="loader-ring"></div><div class="logo-loader-img">'+YAMAHA_LOGO_SVG+'</div></div><span>กำลังดำเนินการ…</span>';
+    document.body.appendChild(d);
+  }
   if(!on && el) el.remove();
 }
 function modal(html){ $layer.innerHTML='<div class="ov" id="ov"><div class="modal">'+html+'</div></div>'; }
