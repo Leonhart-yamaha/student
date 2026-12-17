@@ -172,9 +172,9 @@ main{width:100%;margin:0;padding:12px 16px}
 /* ฟอร์มบันทึกการเรียน */
 .sheet-board{width:max-content;display:flex;flex-direction:column;gap:6px;position:relative}
 
-.sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px}
-.sheet-hdr-spacer{width:112px;flex:0 0 112px}
-.sheet-hdr-spacer.no-grade{width:30px;flex:0 0 30px}
+.sheet-hdr-row{display:flex;align-items:stretch;gap:6px;margin-bottom:4px;position:relative}
+.sheet-hdr-spacer{width:182px;flex:0 0 182px}
+.sheet-hdr-spacer.no-grade{width:100px;flex:0 0 100px}
 .shdr{border:2px solid var(--p);background:var(--hdr-bg);color:#fff;border-radius:10px;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;padding:5px 8px;text-align:center}
 .shdr.grade-h{width:76px;flex:0 0 76px}
 .shdr.solfege-h{width:260px;flex:0 0 260px;background:var(--solf-h)}
@@ -396,7 +396,7 @@ body[data-inst="private"]{
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.042';
+var APP_VERSION = 'v. 1.044';
 
 /* ================= ข้อมูล 3 สถาบัน ================= */
 var INSTITUTES = {
@@ -466,7 +466,7 @@ function parseApiResponse(text){
   try {
     json = JSON.parse(text);
   } catch (err) {
-    throw new Error('ผลลัพธ์จาก Apps Script ไม่ใช่ JSON (ตรวจสิทธิ์ Web App เป็น Anyone และ Deploy เวอร์ชันใหม่แล้วหรือยัง)');
+    throw new Error('ผลลัพธ์จาก Apps Script ไม่ใช่ JSON');
   }
   if (!json || !json.ok) {
     throw new Error((json && json.error) || 'เชื่อมต่อฐานข้อมูลไม่สำเร็จ');
@@ -519,12 +519,19 @@ function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){retu
 function today(){ var d=new Date(); return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
 
 function fmtDate(s){
-  var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');
-  if(!m) return s||'-';
-  var dayNum = +m[3];
-  var monIdx = +m[2] - 1;
-  var monLabel = TH_MONTHS_SHORT[monIdx] || m[2];
-  return dayNum + ' ' + monLabel;
+  var raw = String(s || '').trim();
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(raw);
+  if(m){
+    var dayNum = +m[3];
+    var monIdx = +m[2] - 1;
+    var monLabel = TH_MONTHS_SHORT[monIdx] || m[2];
+    return dayNum + ' ' + monLabel;
+  }
+  var parsed = new Date(raw);
+  if(!isNaN(parsed.getTime())){
+    return parsed.getDate() + ' ' + TH_MONTHS_SHORT[parsed.getMonth()];
+  }
+  return raw || '-';
 }
 
 function normalizeGradeValue(g){
@@ -567,11 +574,32 @@ function compareLessonAsc(a, b){
   return 0;
 }
 
-function timeLabel(st){ return st.time ? st.time + ' น.' : ''; }
-function scheduleFull(st){ return (st.day||'-') + (st.time ? ' ' + st.time + ' น.' : ''); }
+function formatTimeString(t){
+  var raw = String(t || '').trim();
+  if(!raw) return '';
+  var m = /^(\d{1,2}):(\d{2})/.exec(raw);
+  if(m){
+    return ('0' + (+m[1])).slice(-2) + ':' + m[2];
+  }
+  var d = new Date(raw);
+  if(!isNaN(d.getTime())){
+    return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+  }
+  return raw;
+}
+
+function timeLabel(st){
+  var ft = formatTimeString(st && st.time);
+  return ft ? ft + ' น.' : '';
+}
+function scheduleFull(st){
+  var ft = formatTimeString(st && st.time);
+  return (st.day||'-') + (ft ? ' ' + ft + ' น.' : '');
+}
 
 function timeToMinutes(t){
-  var m=/^(\d{1,2}):(\d{2})$/.exec(String(t||'').trim());
+  var ft = formatTimeString(t);
+  var m = /^(\d{1,2}):(\d{2})$/.exec(ft);
   if(!m) return 9999;
   return (+m[1])*60 + (+m[2]);
 }
@@ -624,6 +652,37 @@ function measureTextBoxFit(val, padExtra){
   return w;
 }
 
+/* จัดแนวหัวข้อ Scale / Exercise / Repertoire ให้ตรงกับคอลัมน์ด้านล่างเสมอ */
+function syncHeaderAlignmentToColumns(stack){
+  if(!stack) return;
+  var hdrRow = stack.querySelector('.sheet-hdr-row');
+  var firstCard = stack.querySelector('.opened-record-card');
+  if(!hdrRow || !firstCard) return;
+
+  var hdrRect = hdrRow.getBoundingClientRect();
+  var firstRow = firstCard.querySelector('.sheet-part-row');
+  var bodyCols = firstRow ? firstRow.querySelectorAll('.topic-col') : null;
+  var ths = hdrRow.querySelectorAll('.shdr.topic-h');
+
+  if(bodyCols && bodyCols.length && ths.length === bodyCols.length){
+    var firstColRect = bodyCols[0].getBoundingClientRect();
+    var spacer = hdrRow.querySelector('.sheet-hdr-spacer');
+    if(spacer && hdrRect.width && firstColRect.width){
+      var neededSpacerW = Math.max(0, Math.round(firstColRect.left - hdrRect.left));
+      spacer.style.width = neededSpacerW + 'px';
+      spacer.style.flexBasis = neededSpacerW + 'px';
+    }
+    for(var i = 0; i < ths.length; i++){
+      var colRect = bodyCols[i].getBoundingClientRect();
+      if(colRect.width){
+        var w = Math.round(colRect.width);
+        ths[i].style.width = w + 'px';
+        ths[i].style.flexBasis = w + 'px';
+      }
+    }
+  }
+}
+
 function syncPartLineToRepertoire(card){
   if(!card) return;
   var board = card.querySelector('.sheet-board');
@@ -631,17 +690,17 @@ function syncPartLineToRepertoire(card){
   var addBtn = lineWrap && lineWrap.querySelector('.add-part-circle');
   if(!board || !lineWrap) return;
 
-  var anchorCol = card.querySelector('.sheet-grade-col') || card.querySelector('.sheet-date-col');
   var lastRow = card.querySelector('.sheet-part-row:last-child');
+  var firstCol = lastRow && lastRow.querySelector('.topic-col:first-child');
   var lastCol = lastRow && lastRow.querySelector('.topic-col:last-child');
-  if(!anchorCol || !lastCol) return;
+  if(!firstCol || !lastCol) return;
 
   var boardRect = board.getBoundingClientRect();
-  var anchorRect = anchorCol.getBoundingClientRect();
+  var firstRect = firstCol.getBoundingClientRect();
   var repRect = lastCol.getBoundingClientRect();
-  if(!boardRect.width || !anchorRect.width || !repRect.width) return;
+  if(!boardRect.width || !firstRect.width || !repRect.width) return;
 
-  var leftOffset = Math.max(0, Math.round(anchorRect.left - boardRect.left));
+  var leftOffset = Math.max(0, Math.round(firstRect.left - boardRect.left));
   var repRightOffset = Math.max(leftOffset + 40, Math.round(repRect.right - boardRect.left));
   var btnW = addBtn ? addBtn.offsetWidth : 32;
   var btnGap = addBtn ? 6 : 0;
@@ -738,13 +797,6 @@ function syncColumnOverflowWidths(){
   var finalSolfegeW = baseSolfegeW + maxExtraSolfege;
 
   if(hdrRow){
-    var ths = hdrRow.querySelectorAll('.shdr.topic-h');
-    ths.forEach(function(th, idx){
-      if(finalTopicW[idx] !== undefined){
-        th.style.width = finalTopicW[idx] + 'px';
-        th.style.flexBasis = finalTopicW[idx] + 'px';
-      }
-    });
     var sh = hdrRow.querySelector('.shdr.solfege-h');
     if(sh && hasSolfCol){
       sh.style.width = finalSolfegeW + 'px';
@@ -804,6 +856,8 @@ function syncColumnOverflowWidths(){
 
     syncPartLineToRepertoire(card);
   });
+
+  syncHeaderAlignmentToColumns(stack);
 }
 
 function syncAllCommentCenters(){
@@ -817,7 +871,7 @@ function syncAllCommentCenters(){
 /* ================= ตัวช่วย UI ================= */
 function toast(msg,isErr){
   var t=document.createElement('div'); t.className='toast'+(isErr?' err':''); t.textContent=msg; document.body.appendChild(t);
-  setTimeout(function(){ t.remove(); }, 2600);
+  setTimeout(function(){ t.remove(); }, 2800);
 }
 function busy(on, customLabel){
   var el=document.getElementById('loading');
@@ -1122,7 +1176,7 @@ function openDatePicker(pickerId){
   inp.click();
 }
 
-/* ================= กรองนักเรียนตามสถาบันอย่างเคร่งครัด ================= */
+/* ================= กรองนักเรียนตามสถาบัน ================= */
 function canonicalInstituteId(raw){
   var v = String(raw || '').trim().toLowerCase();
   if(!v) return '';
@@ -1136,7 +1190,7 @@ function matchesCurrentInstitute(st){
   var targetInst = S.institute || 'yamaha';
   var rawInst = st && (st.institute || st.school || st.inst || st.branch);
   var instId = canonicalInstituteId(rawInst);
-  if(!instId) return false;
+  if(!instId) return true;
   return instId === targetInst;
 }
 
@@ -1154,12 +1208,14 @@ function loadStudents(){
     S.allStudentsRaw = {
       active: rawActive.map(function(item){
         return Object.assign({}, item, {
-          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || ''
+          time: formatTimeString(item.time),
+          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || (S.institute || '')
         });
       }),
       archived: rawArchived.map(function(item){
         return Object.assign({}, item, {
-          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || ''
+          time: formatTimeString(item.time),
+          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || (S.institute || '')
         });
       })
     };
@@ -1676,7 +1732,8 @@ function handleDeleteStudent(st){
 function studentForm(st){
   var activeInst = S.institute || 'yamaha';
   var isNew=!st, s=st||{id:'',name:'',day:'เสาร์',time:'09:00',institute:activeInst};
-  var tm=/^(\d{1,2}):(\d{2})$/.exec(s.time||'')||['','09','00'];
+  var ft = formatTimeString(s.time) || '09:00';
+  var tm=/^(\d{1,2}):(\d{2})$/.exec(ft)||['','09','00'];
   var rawH = +tm[1];
   if(rawH < 9) rawH = 9;
   if(rawH > 19) rawH = 19;
