@@ -32,11 +32,12 @@ svg{width:20px;height:20px;display:block}
 }
 .inst-ver{
   position:fixed;
-  top:12px;
-  right:16px;
-  font-size:12px;
+  right:14px;
+  bottom:10px;
+  font-size:11px;
   color:var(--muted);
-  opacity:.7;
+  opacity:.65;
+  pointer-events:none;
 }
 .inst-title{
   margin:0 0 28px;
@@ -133,7 +134,6 @@ svg{width:20px;height:20px;display:block}
 header{position:sticky;top:0;z-index:20;background:var(--p);color:#fff;display:flex;align-items:center;gap:8px;padding:6px 14px;min-height:54px}
 header h1{flex:1;margin:0;font-size:19px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 header h1 small{font-weight:400;opacity:.88;font-size:15px;margin-left:8px}
-header h1 .ver{font-weight:400;font-size:12px;color:rgba(255,255,255,.55);margin-left:7px;letter-spacing:.2px}
 .hbtn{width:42px;height:42px;border:0;border-radius:10px;background:transparent;color:#fff;display:flex;align-items:center;justify-content:center}
 .hbtn:active{background:rgba(255,255,255,.18)}
 
@@ -396,7 +396,7 @@ body[data-inst="private"]{
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.039';
+var APP_VERSION = 'v. 1.041';
 
 /* ================= ข้อมูล 3 สถาบัน ================= */
 var INSTITUTES = {
@@ -404,7 +404,7 @@ var INSTITUTES = {
     id: 'yamaha',
     label: 'โรงเรียนดนตรี Yamaha',
     shortLabel: 'Yamaha',
-    logo: './YAMAHA.png',
+    logo: 'https://raw.githubusercontent.com/Leonhartna/student/main/YAMAHA.png',
     hasGrade: true,
     hasSolfege: true
   },
@@ -412,7 +412,7 @@ var INSTITUTES = {
     id: 'kru_aong',
     label: 'สถาบันสอนดนตรีครูอ๋อง',
     shortLabel: 'ครูอ๋อง',
-    logo: 'https://raw.githubusercontent.com/Leonhart-yamaha/student/main/Kruaong-Logo.png',
+    logo: 'https://raw.githubusercontent.com/Leonhartna/student/main/Kruaong-Logo.png',
     hasGrade: false,
     hasSolfege: false
   },
@@ -420,7 +420,7 @@ var INSTITUTES = {
     id: 'private',
     label: 'สอนพิเศษส่วนตัว',
     shortLabel: 'ส่วนตัว',
-    logo: 'https://raw.githubusercontent.com/Leonhart-yamaha/student/main/Leonhart.png',
+    logo: 'https://raw.githubusercontent.com/Leonhartna/student/main/Leonhart.png',
     hasGrade: false,
     hasSolfege: false
   }
@@ -1022,12 +1022,13 @@ function deleteSavedRecord(recKey){
 
 function saveRecordForm(recObj, isNewSlot){
   if(!recObj || !S.student) return;
+  var currentInst = S.student.institute || S.institute || 'yamaha';
   var payload = {
     id: recObj.id || undefined,
     studentId: S.student.id,
-    institute: S.institute,
+    institute: currentInst,
     date: recObj.date,
-    grade: normalizeGradeValue(recObj.grade),
+    grade: getInstConfig().hasGrade ? normalizeGradeValue(recObj.grade) : '',
     items: formToSheetItems(recObj)
   };
   busy(true);
@@ -1120,23 +1121,22 @@ function openDatePicker(pickerId){
   inp.click();
 }
 
-/* ================= กรองนักเรียนตามสถาบัน ================= */
+/* ================= กรองนักเรียนตามสถาบันอย่างเคร่งครัด ================= */
+function canonicalInstituteId(raw){
+  var v = String(raw || '').trim().toLowerCase();
+  if(!v) return '';
+  if(v === 'yamaha' || v === 'โรงเรียนดนตรี yamaha' || v === 'yamaha music school') return 'yamaha';
+  if(v === 'kru_aong' || v === 'kru-aong' || v === 'kruaong' || v === 'ครูอ๋อง' || v === 'สถาบันสอนดนตรีครูอ๋อง') return 'kru_aong';
+  if(v === 'private' || v === 'ส่วนตัว' || v === 'สอนพิเศษส่วนตัว' || v === 'leonhart') return 'private';
+  return v;
+}
+
 function matchesCurrentInstitute(st){
-  var rawInst = String((st && (st.institute || st.school || st.inst || st.branch)) || '').trim().toLowerCase();
-  if(!rawInst){
-    // หากชีตยังไม่มีคอลัมน์สถาบัน ให้แสดงเฉพาะใน Yamaha เพื่อไม่ให้ข้อมูลปนกัน
-    return S.institute === 'yamaha';
-  }
-  if(S.institute === 'yamaha'){
-    return rawInst === 'yamaha' || rawInst === 'โรงเรียนดนตรี yamaha';
-  }
-  if(S.institute === 'kru_aong'){
-    return rawInst === 'kru_aong' || rawInst === 'ครูอ๋อง' || rawInst === 'สถาบันสอนดนตรีครูอ๋อง';
-  }
-  if(S.institute === 'private'){
-    return rawInst === 'private' || rawInst === 'ส่วนตัว' || rawInst === 'สอนพิเศษส่วนตัว';
-  }
-  return true;
+  var targetInst = S.institute || 'yamaha';
+  var rawInst = st && (st.institute || st.school || st.inst || st.branch);
+  var instId = canonicalInstituteId(rawInst);
+  if(!instId) return false;
+  return instId === targetInst;
 }
 
 function filterStudentsForInstitute(){
@@ -1146,10 +1146,21 @@ function filterStudentsForInstitute(){
 }
 
 function loadStudents(){
-  return api('getStudents').then(function(r){
+  var instArg = S.institute || '';
+  return api('getStudents', instArg).then(function(r){
+    var rawActive = (r && r.active) || [];
+    var rawArchived = (r && r.archived) || [];
     S.allStudentsRaw = {
-      active: (r && r.active) || [],
-      archived: (r && r.archived) || []
+      active: rawActive.map(function(item){
+        return Object.assign({}, item, {
+          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || instArg
+        });
+      }),
+      archived: rawArchived.map(function(item){
+        return Object.assign({}, item, {
+          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || instArg
+        });
+      })
     };
     filterStudentsForInstitute();
   }).catch(function(e){
@@ -1218,7 +1229,8 @@ function backToInstituteLanding(){
 }
 
 function loadStudentLessons(studentId){
-  return api('getLessons', studentId).then(function(list){
+  var instArg = S.institute || '';
+  return api('getLessons', studentId, instArg).then(function(list){
     var summaries = (list || []).map(function(l){
       return { id: String(l.id), date: String(l.date), grade: normalizeGradeValue(l.grade) };
     }).sort(compareLessonAsc);
@@ -1294,7 +1306,6 @@ function render(){
 
 function renderLanding(){
   var html = '<div class="inst-landing">' +
-    '<span class="inst-ver">' + esc(APP_VERSION) + '</span>' +
     '<h1 class="inst-title">Welcome to ฐานข้อมูลนักเรียนครูนะ</h1>' +
     '<div class="inst-grid">' +
       INSTITUTE_ORDER.map(function(id){
@@ -1305,6 +1316,7 @@ function renderLanding(){
         '</button>';
       }).join('') +
     '</div>' +
+    '<span class="inst-ver">' + esc(APP_VERSION) + '</span>' +
   '</div>';
   $app.innerHTML = html;
 }
@@ -1329,7 +1341,7 @@ function renderHome(){
 
   var html='<header>'+
     '<button class="hbtn" data-act="back-landing" title="เปลี่ยนสถาบัน" aria-label="เปลี่ยนสถาบัน">'+IC.back+'</button>'+
-    '<h1>'+esc(cfg.label)+'<span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
+    '<h1>'+esc(cfg.label)+'</h1>'+
     '<button class="hbtn" data-act="refresh" title="รีเฟรชข้อมูล" aria-label="รีเฟรชข้อมูล">'+IC.refresh+'</button></header>';
   html+='<main><div class="tabs"><button class="tab '+(S.tab==='active'?'on':'')+'" data-act="tab" data-v="active">นักเรียน ('+S.students.active.length+')</button>'+
     '<button class="tab '+(S.tab==='archived'?'on':'')+'" data-act="tab" data-v="archived">ข้อมูลเก่า ('+S.students.archived.length+')</button><span class="sp"></span>'+
@@ -1545,7 +1557,7 @@ function renderStudent(){
   var cfg=getInstConfig();
   var html='<header>'+
     '<button class="hbtn" data-act="back-home" aria-label="กลับ">'+IC.back+'</button>'+
-    '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+' · '+esc(cfg.shortLabel)+'</small><span class="ver">'+esc(APP_VERSION)+'</span></h1>'+
+    '<h1>'+esc(st.name)+'<small>'+esc(scheduleFull(st))+' · '+esc(cfg.shortLabel)+'</small></h1>'+
   '</header><main>';
 
   if(S.savedRecords.length){
@@ -1612,14 +1624,16 @@ function renderStudent(){
 function openStudent(id){
   var st=S.students.active.concat(S.students.archived).filter(function(x){return x.id===id;})[0];
   if(!st) return;
-  S.student=st;
+  S.student=Object.assign({}, st, {
+    institute: canonicalInstituteId(st.institute) || S.institute
+  });
   S.view='student';
   S.newRecordForm=null;
   S.savedRecords=[];
   S.openedKeys=[];
   S.editingKeys={};
   busy(true);
-  loadStudentLessons(st.id).then(function(){
+  loadStudentLessons(S.student.id).then(function(){
     busy(false);
     render();
   });
@@ -1657,7 +1671,8 @@ function handleDeleteStudent(st){
 }
 
 function studentForm(st){
-  var isNew=!st, s=st||{id:'',name:'',day:'เสาร์',time:'09:00',institute:S.institute};
+  var activeInst = S.institute || 'yamaha';
+  var isNew=!st, s=st||{id:'',name:'',day:'เสาร์',time:'09:00',institute:activeInst};
   var tm=/^(\d{1,2}):(\d{2})$/.exec(s.time||'')||['','09','00'];
   var rawH = +tm[1];
   if(rawH < 9) rawH = 9;
@@ -1675,12 +1690,14 @@ function studentForm(st){
     var a=e.target.closest('[data-act]'); if(!a) return;
     if(a.dataset.act==='close-modal'){ $layer.onclick=null; closeModal(); }
     if(a.dataset.act==='save-student'){
+      var targetInst = canonicalInstituteId(s.institute) || activeInst;
       var payload={
         id:s.id,
         name:document.getElementById('f-name').value,
         day:document.getElementById('f-day').value,
         time:document.getElementById('f-h').value+':'+document.getElementById('f-m').value,
-        institute:s.institute || S.institute
+        institute:targetInst,
+        school:targetInst
       };
       if(!payload.name.trim()){ toast('กรุณาใส่ชื่อนักเรียน',true); return; }
       a.classList.remove('dirty'); a.classList.add('saving');
