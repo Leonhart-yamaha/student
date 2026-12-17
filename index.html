@@ -396,7 +396,7 @@ body[data-inst="private"]{
 
 <script>
 /* ================= เวอร์ชั่นแอป ================= */
-var APP_VERSION = 'v. 1.041';
+var APP_VERSION = 'v. 1.042';
 
 /* ================= ข้อมูล 3 สถาบัน ================= */
 var INSTITUTES = {
@@ -1001,7 +1001,7 @@ function deleteSavedRecord(recKey){
     confirmBox('ยืนยันอีกครั้ง: ต้องการลบข้อมูลการเรียนวันที่ "' + labelDate + '" ใช่หรือไม่', 'ยืนยันลบ', true, 'ยกเลิก', true).then(function(step2){
       if(!step2) return;
       busy(true);
-      var delPromise = src.id ? api('deleteLesson', src.id) : Promise.resolve();
+      var delPromise = src.id ? api('deleteLesson', src.id, S.institute || '') : Promise.resolve();
       delPromise.then(function(){
         S.savedRecords = S.savedRecords.filter(function(item, idx){
           return getRecordKey(item, idx) !== String(recKey);
@@ -1022,11 +1022,12 @@ function deleteSavedRecord(recKey){
 
 function saveRecordForm(recObj, isNewSlot){
   if(!recObj || !S.student) return;
-  var currentInst = S.student.institute || S.institute || 'yamaha';
+  var currentInst = canonicalInstituteId(S.student.institute) || S.institute || 'yamaha';
   var payload = {
     id: recObj.id || undefined,
     studentId: S.student.id,
     institute: currentInst,
+    school: currentInst,
     date: recObj.date,
     grade: getInstConfig().hasGrade ? normalizeGradeValue(recObj.grade) : '',
     items: formToSheetItems(recObj)
@@ -1153,12 +1154,12 @@ function loadStudents(){
     S.allStudentsRaw = {
       active: rawActive.map(function(item){
         return Object.assign({}, item, {
-          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || instArg
+          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || ''
         });
       }),
       archived: rawArchived.map(function(item){
         return Object.assign({}, item, {
-          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || instArg
+          institute: canonicalInstituteId(item.institute || item.school || item.inst || item.branch) || ''
         });
       })
     };
@@ -1173,6 +1174,8 @@ function selectInstituteWithFly(instId, sourceEl){
   S.institute = instId;
   S.tab = 'active';
   S.activeDay = { active:'', archived:'' };
+  S.students = { active:[], archived:[] };
+  S.allStudentsRaw = { active:[], archived:[] };
 
   var rect = sourceEl && sourceEl.querySelector('.inst-logo-wrap')
     ? sourceEl.querySelector('.inst-logo-wrap').getBoundingClientRect()
@@ -1241,7 +1244,7 @@ function loadStudentLessons(studentId){
     }
 
     return Promise.all(summaries.map(function(item){
-      return api('getLesson', item.id).then(function(fullLesson){
+      return api('getLesson', item.id, instArg).then(function(fullLesson){
         return lessonDataToForm(fullLesson);
       }).catch(function(){
         return {
@@ -1656,7 +1659,7 @@ function handleDeleteStudent(st){
     confirmBox('ต้องการลบข้อมูล "' + st.name + '" ใช่หรือไม่', 'ยืนยัน', true, 'ยกเลิก', true).then(function(step2){
       if(!step2) return;
       busy(true);
-      api('deleteStudent', st.id).then(function(){
+      api('deleteStudent', st.id, S.institute || '').then(function(){
         toast('ลบข้อมูลของ ' + st.name + ' เรียบร้อยแล้ว');
         return loadStudents();
       }).then(function(){
@@ -1837,7 +1840,7 @@ document.addEventListener('click',function(e){
       var toArch=S.tab==='active', who=S.students.active.concat(S.students.archived).filter(function(x){return x.id===d.id;})[0];
       confirmBox((toArch?'ย้าย "':'ย้ายกลับหน้าหลัก "')+who.name+(toArch?'" ไปข้อมูลเก่า?':'"?'),'ยืนยัน',false,'ยกเลิก',true).then(function(ok){
         if(!ok) return; busy(true);
-        api('moveStudent',d.id,toArch).then(function(){ return loadStudents(); }).then(function(){ busy(false); render(); }).catch(function(er){ toast('ย้ายไม่สำเร็จ: '+er.message,true); busy(false); });
+        api('moveStudent',d.id,toArch,S.institute||'').then(function(){ return loadStudents(); }).then(function(){ busy(false); render(); }).catch(function(er){ toast('ย้ายไม่สำเร็จ: '+er.message,true); busy(false); });
       }); break;
     case 'open-student': openStudent(d.id); break;
     case 'back-home': goHome(); break;
